@@ -1,0 +1,2293 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GESTION INTÉGRÉE CEG EFFEHOUTE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root {
+      --bleu-inst: #0F294A;
+      --bleu-vif: #1E40AF;
+      --or-inst: #F59E0B;
+    }
+    body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background-color: #F8FAFC; color: #0F172A; }
+    .bg-bleu-inst { background-color: var(--bleu-inst); }
+    .text-bleu-inst { color: var(--bleu-inst); }
+    .bg-or-inst { background-color: var(--or-inst); }
+    .text-or-inst { color: var(--or-inst); }
+    .border-or-inst { border-color: var(--or-inst); }
+    .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- ÉCRAN DE CONNEXION SÉCURISÉ -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-[#0F294A] via-[#1E3A8A] to-[#0F294A]">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border-t-4 border-or-inst">
+      <div class="bg-bleu-inst text-white p-6 text-center">
+        <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-or-inst/20 border-2 border-or-inst flex items-center justify-center text-or-inst text-2xl">
+          <i class="fa-solid fa-school"></i>
+        </div>
+        <h1 class="text-xl font-extrabold tracking-wide uppercase">GESTION INTÉGRÉE CEG EFFEHOUTE</h1>
+        <p class="text-xs text-amber-300 mt-1 font-medium">Commune de Kétou – Département du Plateau – Bénin</p>
+        <div class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[11px] font-semibold">
+          <i class="fa-solid fa-lock text-[10px]"></i> Accès restreint par identifiant &amp; mot de passe
+        </div>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <form id="loginForm" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Identifiant (E-mail professionnel)</label>
+            <div class="relative">
+              <i class="fa-solid fa-envelope absolute left-3 top-3 text-slate-400"></i>
+              <input id="loginEmail" type="email" required placeholder="ex: directeur@cegeffehoute.bj" autocomplete="username"
+                class="w-full pl-10 pr-3 py-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-600 outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Mot de passe</label>
+            <div class="relative">
+              <i class="fa-solid fa-lock absolute left-3 top-3 text-slate-400"></i>
+              <input id="loginPassword" type="password" required placeholder="Saisissez votre mot de passe" autocomplete="current-password"
+                class="w-full pl-10 pr-10 py-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-600 outline-none" />
+              <button type="button" onclick="togglePassword()" class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-700" title="Afficher/Masquer">
+                <i id="eyeIcon" class="fa-solid fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-xs">
+            <button type="button" onclick="resetPasswordPrompt()" class="text-blue-700 hover:underline font-medium">
+              Mot de passe oublié ?
+            </button>
+            <span class="text-slate-500 font-medium">Année : 2026-2027</span>
+          </div>
+
+          <div id="loginErrorMsg" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg p-2.5 font-medium"></div>
+
+          <button type="submit" class="w-full py-2.5 bg-bleu-inst hover:bg-blue-900 text-white font-bold rounded-lg shadow transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-right-to-bracket"></i> Ouvrir la session
+          </button>
+        </form>
+      </div>
+
+      <div class="bg-slate-50 px-6 py-3 text-center text-[11px] text-slate-500 border-t">
+        Conçu par <strong>Parfait AKANRO</strong> • Version officielle sécurisée
+      </div>
+    </div>
+  </div>
+
+  <!-- APPLICATION PRINCIPALE -->
+  <div id="appShell" class="hidden min-h-screen flex flex-col">
+    <header class="bg-bleu-inst text-white sticky top-0 z-30 shadow-md border-b-2 border-or-inst">
+      <div class="flex items-center justify-between px-4 py-2.5">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg hover:bg-white/10">
+            <i class="fa-solid fa-bars text-lg"></i>
+          </button>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-sm sm:text-base tracking-wide">GESTION INTÉGRÉE CEG EFFEHOUTE</span>
+              <span id="roleBadge" class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-bold rounded-full bg-or-inst text-slate-950 uppercase"></span>
+            </div>
+            <p class="text-[11px] text-amber-200">Commune de Kétou – Département du Plateau – Bénin</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div id="syncStatusPill" class="hidden md:flex items-center gap-2 bg-white/10 px-3 py-1 rounded-lg text-xs">
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="syncLabel">Mode réel</span>
+            <span class="text-amber-300 font-semibold" id="headerContext">• 2026-2027 • T1</span>
+          </div>
+          <div class="text-right hidden sm:block">
+            <p id="currentUserName" class="text-xs font-bold leading-tight"></p>
+            <p id="currentUserEmail" class="text-[10px] text-slate-300"></p>
+          </div>
+          <button onclick="logoutUser()" title="Verrouiller / Déconnexion" class="px-2.5 py-2 rounded-lg bg-red-600/90 hover:bg-red-600 text-white text-xs font-bold flex items-center gap-1.5">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span class="hidden md:inline">Quitter</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="flex flex-1 relative">
+      <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-20 w-64 bg-bleu-inst text-slate-200 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 flex flex-col justify-between pt-14 lg:pt-0 shadow-xl">
+        <nav id="navMenu" class="p-3 space-y-1 overflow-y-auto scrollbar-thin flex-1"></nav>
+        <div class="p-3 border-t border-white/10 text-[11px] text-slate-400">
+          <p class="font-semibold text-amber-300">CEG EFFEHOUTE (Kétou)</p>
+          <p>Conçu par Parfait AKANRO</p>
+        </div>
+      </aside>
+
+      <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/50 z-10 hidden lg:hidden"></div>
+      <main id="mainContent" class="flex-1 p-4 sm:p-6 overflow-x-hidden max-w-full"></main>
+    </div>
+  </div>
+
+  <!-- MODAL GÉNÉRIQUE -->
+  <div id="modalBackdrop" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="bg-bleu-inst text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 id="modalTitle" class="font-bold text-sm sm:text-base"></h3>
+        <button onclick="closeModal()" class="text-slate-300 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div id="modalBody" class="p-5 overflow-y-auto scrollbar-thin flex-1"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, deleteDoc, getDoc, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    // Remplacez par vos clés réelles Firebase pour la synchronisation multi-postes
+   const firebaseConfig = {
+  apiKey: "AIzaSyC33ruPKybUcXoKRqfsnBPdSBBKG4uVBzk",
+  authDomain: "ceg-effehoute-gestion.firebaseapp.com",
+  projectId: "ceg-effehoute-gestion",
+  storageBucket: "ceg-effehoute-gestion.firebasestorage.app",
+  messagingSenderId: "536625437111",
+  appId: "1:536625437111:web:6024b30369adcea0e13032"
+};
+
+    const STORAGE_KEY = "CEG_EFFEHOUTE_REAL_DB_V1";
+    const SESSION_USER_KEY = "CEG_EFFEHOUTE_ACTIVE_USER";
+    const FIRESTORE_COLLECTIONS = [
+      "users", "classes", "matieres", "eleves", "personnel",
+      "notes", "appreciations", "vie_scolaire", "finances",
+      "cahiers_textes", "archives_admin", "audit_logs"
+    ];
+
+    // Comptes officiels avec mots de passe dédiés par profil
+    const AUTHORIZED_ACCOUNTS = [
+      { uid: "u_dir", nom: "HOUNGBÉ", prenoms: "Saturnin", email: "directeur@cegeffehoute.bj", password: "Dir#Eff2026!K9", role: "DIRECTEUR", classeAssignee: null, actif: true },
+      { uid: "u_cen", nom: "KPODÉ", prenoms: "Marcel", email: "censeur@cegeffehoute.bj", password: "Cen#Eff2026!M4", role: "CENSEUR", classeAssignee: null, actif: true },
+      { uid: "u_sg",  nom: "ADJOVI", prenoms: "Valérie", email: "sg@cegeffehoute.bj", password: "Vie#Eff2026!S7", role: "SG", classeAssignee: null, actif: true },
+      { uid: "u_com", nom: "GANGBÉ", prenoms: "Rodrigue", email: "comptable@cegeffehoute.bj", password: "Cpt#Eff2026!F2", role: "COMPTABLE", classeAssignee: null, actif: true },
+      { uid: "u_pp1", nom: "AKANRO", prenoms: "Parfait", email: "pp6m1@cegeffehoute.bj", password: "Pp6#Eff2026!P5", role: "PP", classeAssignee: "6e M1", actif: true }
+    ];
+
+    const isFirebaseConfigured = Boolean(
+      FIREBASE_CONFIG.apiKey &&
+      FIREBASE_CONFIG.apiKey !== "DEMO_MODE" &&
+      FIREBASE_CONFIG.apiKey !== "VOTRE_CLE_API_FIREBASE"
+    );
+
+    let firebaseApp = null;
+    let auth = null;
+    let firestoreDb = null;
+    let firestoreUnsubscribers = [];
+    let isRemoteApplying = false;
+
+    if (isFirebaseConfigured) {
+      try {
+        firebaseApp = initializeApp(FIREBASE_CONFIG);
+        auth = getAuth(firebaseApp);
+        firestoreDb = getFirestore(firebaseApp);
+      } catch (err) {
+        console.error("Erreur init Firebase :", err);
+      }
+    }
+
+    function getInitialRealDB() {
+      return {
+        config: {
+          nom: "CEG EFFEHOUTE",
+          commune: "Kétou",
+          departement: "Plateau",
+          anneeScolaire: "2026-2027",
+          trimestreActif: 1,
+          poidsCompo: 2,
+          fraisScolariteDefaut: 15000
+        },
+        users: AUTHORIZED_ACCOUNTS.map(({ password, ...safeUser }) => ({ ...safeUser })),
+        classes: [
+          { id: "6e M1", code: "6e M1", niveau: "6e", serie: "Moderne", frais: 15000, pp: "AKANRO Parfait" },
+          { id: "3e M1", code: "3e M1", niveau: "3e", serie: "Moderne", frais: 18000, pp: "KPODÉ Marcel" },
+          { id: "Tle D", code: "Tle D", niveau: "Terminale", serie: "Série D", frais: 22000, pp: "HOUNGBÉ Saturnin" }
+        ],
+        matieres: [
+          { id: "MATH", code: "MATH", libelle: "Mathématiques", coeff: 4 },
+          { id: "FRAN", code: "FRAN", libelle: "Français", coeff: 3 },
+          { id: "ANG",  code: "ANG",  libelle: "Anglais", coeff: 2 },
+          { id: "SVT",  code: "SVT",  libelle: "SVT", coeff: 3 }
+        ],
+        eleves: [],
+        personnel: [],
+        notes: [],
+        appreciations: [],
+        vie_scolaire: [],
+        finances: [],
+        cahiers_textes: [],
+        archives_admin: [],
+        audit_logs: []
+      };
+    }
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed.users) || parsed.users.length === 0) {
+            parsed.users = AUTHORIZED_ACCOUNTS.map(({ password, ...u }) => ({ ...u }));
+          }
+          if (!Array.isArray(parsed.appreciations)) parsed.appreciations = [];
+          return parsed;
+        }
+      } catch (e) {}
+      const init = getInitialRealDB();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(init));
+      return init;
+    }
+
+    let db = loadDB();
+    let currentUser = null;
+    let activeTab = "dashboard";
+    let selectedPedagoClass = null;
+    let charts = {};
+
+    function updateSyncBadge(online, text) {
+      const dot = document.getElementById("syncDot");
+      const label = document.getElementById("syncLabel");
+      if (!dot || !label) return;
+      label.textContent = text;
+      dot.className = `w-2 h-2 rounded-full ${online ? "bg-emerald-400" : "bg-sky-400"}`;
+    }
+
+    function sanitizeDocId(id) {
+      return String(id ?? "").trim().replace(/\//g, "_");
+    }
+
+    async function syncDoc(colName, itemOrObj, explicitId = null) {
+      if (!firestoreDb || !currentUser || isRemoteApplying) return;
+      try {
+        if (colName === "config") {
+          await setDoc(doc(firestoreDb, "config", "general"), itemOrObj, { merge: true });
+          return;
+        }
+        const docId = sanitizeDocId(explicitId || itemOrObj?.id);
+        if (!docId) return;
+        await setDoc(doc(firestoreDb, colName, docId), itemOrObj, { merge: true });
+      } catch (err) {
+        console.error(`Firestore setDoc [${colName}]:`, err);
+        updateSyncBadge(false, "Erreur synchro");
+      }
+    }
+
+    async function removeDoc(colName, id) {
+      if (!firestoreDb || !currentUser || isRemoteApplying) return;
+      try {
+        const docId = sanitizeDocId(id);
+        if (!docId) return;
+        await deleteDoc(doc(firestoreDb, colName, docId));
+      } catch (err) {
+        console.error(`Firestore deleteDoc [${colName}]:`, err);
+      }
+    }
+
+    function stopFirestoreListeners() {
+      firestoreUnsubscribers.forEach(unsub => {
+        try { unsub(); } catch (e) {}
+      });
+      firestoreUnsubscribers = [];
+      updateSyncBadge(false, "Base locale sécurisée");
+    }
+
+    function refreshActiveView() {
+      if (!currentUser) return;
+      const ctx = document.getElementById("headerContext");
+      if (ctx) ctx.textContent = `• ${db.config.anneeScolaire} • T${db.config.trimestreActif}`;
+      const backdrop = document.getElementById("modalBackdrop");
+      const modalOpen = backdrop && !backdrop.classList.contains("hidden");
+      if (!modalOpen) {
+        navigate(activeTab);
+      }
+    }
+
+    function buildCollectionQuery(colName) {
+      const colRef = collection(firestoreDb, colName);
+      if (currentUser?.role === "PP" && currentUser?.classeAssignee) {
+        if (["eleves", "notes", "cahiers_textes", "vie_scolaire"].includes(colName)) {
+          return query(colRef, where("classeId", "==", currentUser.classeAssignee));
+        }
+      }
+      if (colName === "finances" && !["DIRECTEUR", "COMPTABLE"].includes(currentUser?.role)) {
+        return null;
+      }
+      if (colName === "audit_logs" && currentUser?.role !== "DIRECTEUR") {
+        return null;
+      }
+      return colRef;
+    }
+
+    function startFirestoreListeners() {
+      stopFirestoreListeners();
+      if (!firestoreDb || !currentUser) return;
+      updateSyncBadge(true, "Firestore Cloud live");
+
+      const cfgUnsub = onSnapshot(doc(firestoreDb, "config", "general"), (snap) => {
+        if (!snap.exists()) return;
+        isRemoteApplying = true;
+        db.config = { ...db.config, ...snap.data() };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        isRemoteApplying = false;
+        refreshActiveView();
+      }, (err) => {
+        console.error("Snapshot config:", err);
+        updateSyncBadge(false, "Hors ligne");
+      });
+      firestoreUnsubscribers.push(cfgUnsub);
+
+      FIRESTORE_COLLECTIONS.forEach((colName) => {
+        const targetQuery = buildCollectionQuery(colName);
+        if (!targetQuery) return;
+
+        const unsub = onSnapshot(targetQuery, (snap) => {
+          isRemoteApplying = true;
+          const items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          if (colName === "audit_logs") {
+            items.sort((a, b) => String(b.timestamp || "").localeCompare(String(a.timestamp || "")));
+          }
+          db[colName] = items;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+          isRemoteApplying = false;
+          updateSyncBadge(true, "Firestore Cloud live");
+          refreshActiveView();
+        }, (err) => {
+          console.error(`Snapshot ${colName}:`, err);
+          updateSyncBadge(false, "Hors ligne");
+        });
+        firestoreUnsubscribers.push(unsub);
+      });
+    }
+
+    function saveDB(action = "MAJ", details = "", syncTargets = []) {
+      let logEntry = null;
+      if (currentUser) {
+        logEntry = {
+          id: "LOG_" + Date.now(),
+          timestamp: new Date().toISOString(),
+          auteur: `${currentUser.nom} ${currentUser.prenoms}`,
+          role: currentUser.role,
+          action,
+          details
+        };
+        db.audit_logs.unshift(logEntry);
+        if (db.audit_logs.length > 200) db.audit_logs.length = 200;
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+
+      if (firestoreDb && currentUser && !isRemoteApplying) {
+        if (logEntry) syncDoc("audit_logs", logEntry);
+        syncTargets.forEach(({ col, item, id }) => syncDoc(col, item, id));
+      }
+    }
+
+    function notify(msg, type = "info") {
+      const colors = {
+        info: "bg-blue-900 border-amber-400 text-white",
+        success: "bg-emerald-800 border-emerald-400 text-white",
+        error: "bg-red-800 border-red-400 text-white"
+      };
+      const el = document.createElement("div");
+      el.className = `${colors[type] || colors.info} border-l-4 px-4 py-3 rounded-lg shadow-lg text-xs font-medium flex items-center justify-between gap-2`;
+      el.innerHTML = `<span>${msg}</span><button onclick="this.parentElement.remove()"><i class="fa-solid fa-xmark"></i></button>`;
+      document.getElementById("toastContainer").appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }
+
+    function openModal(title, html) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalBody").innerHTML = html;
+      const b = document.getElementById("modalBackdrop");
+      b.classList.remove("hidden");
+      b.classList.add("flex");
+    }
+
+    function closeModal() {
+      const b = document.getElementById("modalBackdrop");
+      b.classList.add("hidden");
+      b.classList.remove("flex");
+    }
+
+    function togglePassword() {
+      const inp = document.getElementById("loginPassword");
+      const icon = document.getElementById("eyeIcon");
+      if (inp.type === "password") { inp.type = "text"; icon.className = "fa-solid fa-eye-slash"; }
+      else { inp.type = "password"; icon.className = "fa-solid fa-eye"; }
+    }
+
+    async function resetPasswordPrompt() {
+      const mail = document.getElementById("loginEmail").value.trim();
+      if (!mail) return notify("Saisissez votre adresse e-mail d'abord.", "error");
+      if (auth && isFirebaseConfigured) {
+        try {
+          await sendPasswordResetEmail(auth, mail);
+          return notify(`E-mail de réinitialisation envoyé à ${mail}.`, "success");
+        } catch (err) {
+          return notify(err.message || "Erreur lors de l'envoi de l'e-mail.", "error");
+        }
+      }
+      notify("Contactez le Directeur de l'établissement pour réinitialiser votre mot de passe.", "info");
+    }
+
+    function showLoginError(msg) {
+      const box = document.getElementById("loginErrorMsg");
+      if (!box) return;
+      if (!msg) {
+        box.classList.add("hidden");
+        box.textContent = "";
+      } else {
+        box.textContent = msg;
+        box.classList.remove("hidden");
+      }
+    }
+
+    async function resolveUserProfileFromFirestore(email, authUid) {
+      const normalized = String(email || "").trim().toLowerCase();
+      if (firestoreDb && authUid) {
+        try {
+          const snap = await getDoc(doc(firestoreDb, "users", authUid));
+          if (snap.exists()) {
+            const data = snap.data();
+            if (data.actif === false) return null;
+            return { uid: authUid, ...data };
+          }
+        } catch (e) {}
+      }
+      const match = AUTHORIZED_ACCOUNTS.find(u => u.email.toLowerCase() === normalized && u.actif !== false);
+      if (match) {
+        const { password, ...safe } = match;
+        return { ...safe, uid: authUid || safe.uid };
+      }
+      return null;
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      showLoginError("");
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const password = document.getElementById("loginPassword").value;
+
+      if (!email || !password) {
+        showLoginError("Veuillez saisir votre identifiant et votre mot de passe.");
+        return;
+      }
+
+      if (auth && isFirebaseConfigured) {
+        try {
+          const cred = await signInWithEmailAndPassword(auth, email, password);
+          const profile = await resolveUserProfileFromFirestore(email, cred.user.uid);
+          if (!profile) {
+            await signOut(auth);
+            showLoginError("Compte non autorisé ou désactivé.");
+            return;
+          }
+          startSession(profile);
+        } catch (err) {
+          showLoginError("Identifiant ou mot de passe incorrect.");
+        }
+        return;
+      }
+
+      // Vérification stricte des identifiants et mots de passe individuels
+      const account = AUTHORIZED_ACCOUNTS.find(
+        u => u.email.toLowerCase() === email && u.password === password
+      );
+
+      if (!account) {
+        showLoginError("Identifiant ou mot de passe incorrect. Accès refusé.");
+        document.getElementById("loginPassword").value = "";
+        document.getElementById("loginPassword").focus();
+        return;
+      }
+
+      const storedUser = db.users.find(u => u.email.toLowerCase() === email);
+      if (storedUser && storedUser.actif === false) {
+        showLoginError("Ce compte est désactivé. Contactez le Directeur.");
+        return;
+      }
+
+      const { password: _, ...safeProfile } = account;
+      startSession(safeProfile);
+    });
+
+    if (auth && isFirebaseConfigured) {
+      onAuthStateChanged(auth, async (fbUser) => {
+        if (fbUser && (!currentUser || currentUser.uid !== fbUser.uid)) {
+          const profile = await resolveUserProfileFromFirestore(fbUser.email, fbUser.uid);
+          if (profile) startSession(profile);
+        } else if (!fbUser && currentUser) {
+          stopFirestoreListeners();
+          currentUser = null;
+          sessionStorage.removeItem(SESSION_USER_KEY);
+          document.getElementById("appShell").classList.add("hidden");
+          document.getElementById("loginScreen").classList.remove("hidden");
+        }
+      });
+    } else {
+      window.addEventListener("DOMContentLoaded", () => {
+        try {
+          const savedSession = sessionStorage.getItem(SESSION_USER_KEY);
+          if (savedSession) {
+            const parsedUser = JSON.parse(savedSession);
+            if (parsedUser && parsedUser.email && parsedUser.role) {
+              startSession(parsedUser, true);
+            }
+          }
+        } catch (e) {}
+      });
+    }
+
+    function startSession(user, silent = false) {
+      currentUser = user;
+      sessionStorage.setItem(SESSION_USER_KEY, JSON.stringify(user));
+      selectedPedagoClass = user.role === "PP" && user.classeAssignee ? user.classeAssignee : (db.classes[0]?.id || "6e M1");
+      if (firestoreDb) {
+        startFirestoreListeners();
+      } else {
+        updateSyncBadge(true, "Mode réel sécurisé");
+      }
+      if (!silent) {
+        saveDB("CONNEXION", `Ouverture de session : ${user.email} (${user.role})`);
+      }
+      document.getElementById("loginPassword").value = "";
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("appShell").classList.remove("hidden");
+      document.getElementById("currentUserName").textContent = `${user.nom} ${user.prenoms}`;
+      document.getElementById("currentUserEmail").textContent = user.email;
+      document.getElementById("roleBadge").textContent = user.role + (user.classeAssignee ? ` • ${user.classeAssignee}` : "");
+      document.getElementById("headerContext").textContent = `• ${db.config.anneeScolaire} • T${db.config.trimestreActif}`;
+      buildSidebar();
+      navigate("dashboard");
+      if (!silent) {
+        notify(`Session ouverte : ${user.prenoms} (${user.role})`, "success");
+      }
+    }
+
+    async function logoutUser() {
+      saveDB("DECONNEXION", `Fermeture de session : ${currentUser?.email}`);
+      stopFirestoreListeners();
+      sessionStorage.removeItem(SESSION_USER_KEY);
+      if (auth && isFirebaseConfigured) {
+        try { await signOut(auth); } catch (e) {}
+      }
+      currentUser = null;
+      document.getElementById("loginPassword").value = "";
+      document.getElementById("appShell").classList.add("hidden");
+      document.getElementById("loginScreen").classList.remove("hidden");
+      notify("Session verrouillée.", "info");
+    }
+
+    function toggleSidebar() {
+      document.getElementById("sidebar").classList.toggle("-translate-x-full");
+      document.getElementById("sidebarOverlay").classList.toggle("hidden");
+    }
+
+    const MENU_ITEMS = [
+      { id: "dashboard", label: "Tableau de bord", icon: "fa-chart-pie", roles: ["DIRECTEUR", "CENSEUR", "SG", "COMPTABLE", "PP"] },
+      { id: "eleves", label: "Élèves & Fiches", icon: "fa-user-graduate", roles: ["DIRECTEUR", "CENSEUR", "SG", "COMPTABLE", "PP"] },
+      { id: "administration", label: "Administration & RH", icon: "fa-building-columns", roles: ["DIRECTEUR", "CENSEUR", "SG"] },
+      { id: "pedagogie", label: "Pédagogie & Notes", icon: "fa-book-open-reader", roles: ["DIRECTEUR", "CENSEUR", "PP"] },
+      { id: "vie_scolaire", label: "Vie scolaire", icon: "fa-user-shield", roles: ["DIRECTEUR", "CENSEUR", "SG", "PP"] },
+      { id: "finances", label: "Finances & Caisse", icon: "fa-coins", roles: ["DIRECTEUR", "COMPTABLE"] },
+      { id: "rapports", label: "Rapports & Exports", icon: "fa-file-export", roles: ["DIRECTEUR", "CENSEUR", "SG", "COMPTABLE", "PP"] },
+      { id: "securite", label: "Comptes & Journal", icon: "fa-shield-halved", roles: ["DIRECTEUR"] }
+    ];
+
+    function buildSidebar() {
+      const nav = document.getElementById("navMenu");
+      const allowed = MENU_ITEMS.filter(m => m.roles.includes(currentUser.role));
+      nav.innerHTML = allowed.map(item => `
+        <button onclick="navigate('${item.id}'); if(window.innerWidth<1024) toggleSidebar();"
+          data-nav="${item.id}"
+          class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs sm:text-sm font-medium transition hover:bg-white/10">
+          <i class="fa-solid ${item.icon} w-4 text-or-inst"></i>
+          <span>${item.label}</span>
+        </button>
+      `).join("");
+      highlightNav();
+    }
+
+    function highlightNav() {
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        const active = btn.dataset.nav === activeTab;
+        btn.classList.toggle("bg-or-inst", active);
+        btn.classList.toggle("text-slate-950", active);
+        btn.classList.toggle("font-bold", active);
+      });
+    }
+
+    function navigate(tab) {
+      activeTab = tab;
+      highlightNav();
+      const container = document.getElementById("mainContent");
+      const renderers = {
+        dashboard: renderDashboard,
+        eleves: renderEleves,
+        administration: renderAdministration,
+        pedagogie: renderPedagogie,
+        vie_scolaire: renderVieScolaire,
+        finances: renderFinances,
+        rapports: renderRapports,
+        securite: renderSecurite
+      };
+      container.innerHTML = (renderers[tab] || renderDashboard)();
+      if (tab === "dashboard") initDashboardCharts();
+    }
+
+    function getScopedEleves() {
+      if (currentUser.role === "PP" && currentUser.classeAssignee) {
+        return db.eleves.filter(e => e.classeId === currentUser.classeAssignee);
+      }
+      return db.eleves;
+    }
+
+    function computeNoteStats(n) {
+      const interros = [n.i1, n.i2, n.i3].filter(v => v !== null && v !== undefined && v !== "" && !isNaN(Number(v))).map(Number);
+      const mi = interros.length ? interros.reduce((a, b) => a + b, 0) / interros.length : null;
+      const devoirs = [mi, n.d1, n.d2].filter(v => v !== null && v !== undefined && v !== "" && !isNaN(Number(v))).map(Number);
+      const mc = devoirs.length ? devoirs.reduce((a, b) => a + b, 0) / devoirs.length : null;
+      const compo = (n.compo !== null && n.compo !== undefined && n.compo !== "" && !isNaN(Number(n.compo))) ? Number(n.compo) : null;
+      const poidsC = Number(db.config.poidsCompo) || 2;
+
+      let moy = null;
+      if (mc !== null && compo !== null) moy = (mc + poidsC * compo) / (1 + poidsC);
+      else if (mc !== null) moy = mc;
+      else if (compo !== null) moy = compo;
+
+      return {
+        mi: mi !== null ? Number(mi.toFixed(2)) : null,
+        mc: mc !== null ? Number(mc.toFixed(2)) : null,
+        moy: moy !== null ? Number(moy.toFixed(2)) : null
+      };
+    }
+
+    function computeEleveMoyenneGenerale(eleveId) {
+      const notesEleve = db.notes.filter(n => n.eleveId === eleveId);
+      let sommePonderee = 0, sommeCoeffs = 0;
+      notesEleve.forEach(n => {
+        const mat = db.matieres.find(m => m.id === n.matiereId);
+        const coeff = mat ? Number(mat.coeff) : 1;
+        const { moy } = computeNoteStats(n);
+        if (moy !== null) { sommePonderee += moy * coeff; sommeCoeffs += coeff; }
+      });
+      return sommeCoeffs > 0 ? Number((sommePonderee / sommeCoeffs).toFixed(2)) : null;
+    }
+
+    function getRankedClassEleves(classeId) {
+      const elevesClasse = db.eleves.filter(e => e.classeId === classeId);
+      const rows = elevesClasse.map(e => {
+        const parMatiere = {};
+        db.matieres.forEach(m => {
+          const n = db.notes.find(x => x.eleveId === e.id && x.matiereId === m.id) || {};
+          const st = computeNoteStats(n);
+          parMatiere[m.id] = { noteObj: n, moy: st.moy };
+        });
+        return {
+          eleve: e,
+          parMatiere,
+          moyGen: computeEleveMoyenneGenerale(e.id)
+        };
+      }).sort((a, b) => (b.moyGen ?? -1) - (a.moyGen ?? -1));
+
+      let currentRank = 0;
+      let prevMoy = null;
+      rows.forEach((r, idx) => {
+        if (r.moyGen === null) {
+          r.rang = "-";
+        } else {
+          if (r.moyGen !== prevMoy) {
+            currentRank = idx + 1;
+            prevMoy = r.moyGen;
+          }
+          r.rang = currentRank + (currentRank === 1 ? "er" : "e");
+        }
+      });
+      return rows;
+    }
+
+    function getMention(moy) {
+      if (moy === null || moy === undefined) return "-";
+      if (moy >= 16) return "Très Bien";
+      if (moy >= 14) return "Bien";
+      if (moy >= 12) return "Assez Bien";
+      if (moy >= 10) return "Passable";
+      return "Insuffisant";
+    }
+
+    function getEleveAppreciations(eleveId, trimestre = db.config.trimestreActif) {
+      const id = `${eleveId}_T${trimestre}`;
+      const saved = db.appreciations.find(a => a.id === id);
+      if (saved) {
+        return {
+          ppAppreciation: saved.ppAppreciation || "",
+          directeurAppreciation: saved.directeurAppreciation || ""
+        };
+      }
+      const moyGen = computeEleveMoyenneGenerale(eleveId);
+      if (moyGen === null) {
+        return {
+          ppAppreciation: "Appréciation en attente de la saisie complète des notes.",
+          directeurAppreciation: "À compléter après délibération du trimestre."
+        };
+      }
+      if (moyGen >= 16) {
+        return {
+          ppAppreciation: "Excellent trimestre, travail remarquable et régulier.",
+          directeurAppreciation: "Félicitations du Chef d'établissement pour ces brillants résultats."
+        };
+      }
+      if (moyGen >= 14) {
+        return {
+          ppAppreciation: "Bon niveau d'ensemble, élève sérieux et motivé.",
+          directeurAppreciation: "Encouragements. Poursuivez sur cette dynamique positive."
+        };
+      }
+      if (moyGen >= 10) {
+        return {
+          ppAppreciation: "Résultats passables ; des efforts supplémentaires sont attendus.",
+          directeurAppreciation: "Peut mieux faire. Redoublez d'application au prochain trimestre."
+        };
+      }
+      return {
+        ppAppreciation: "Résultats insuffisants ; un suivi régulier et plus de rigueur sont nécessaires.",
+        directeurAppreciation: "Avertissement de travail. Convocation et suivi parental recommandés."
+      };
+    }
+
+    function openAppreciationModal(eleveId) {
+      const e = db.eleves.find(x => x.id === eleveId);
+      if (!e) return;
+      const trim = db.config.trimestreActif;
+      const app = getEleveAppreciations(e.id, trim);
+      const moyGen = computeEleveMoyenneGenerale(e.id);
+
+      openModal(`Appréciations (T${trim}) — ${e.nom} ${e.prenoms}`, `
+        <form id="appreciationForm" class="space-y-4 text-xs">
+          <div class="bg-slate-50 border rounded-lg p-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="font-bold text-bleu-inst">${e.nom} ${e.prenoms}</span> • Classe : <strong>${e.classeId}</strong>
+            </div>
+            <div>
+              Moyenne : <strong>${moyGen !== null ? moyGen + "/20" : "N/A"}</strong> • Mention : <strong>${getMention(moyGen)}</strong>
+            </div>
+          </div>
+
+          <div>
+            <label class="font-bold text-bleu-inst block mb-1">Appréciation du Professeur Principal</label>
+            <textarea name="ppAppreciation" rows="3" required class="w-full border p-2.5 rounded-lg outline-none focus:ring-2 focus:ring-blue-600">${app.ppAppreciation}</textarea>
+          </div>
+
+          <div>
+            <label class="font-bold text-bleu-inst block mb-1">Appréciation du Directeur</label>
+            <textarea name="directeurAppreciation" rows="3" required class="w-full border p-2.5 rounded-lg outline-none focus:ring-2 focus:ring-blue-600">${app.directeurAppreciation}</textarea>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 bg-slate-200 rounded-lg font-bold">Annuler</button>
+            <button type="submit" class="px-4 py-2 bg-bleu-inst hover:bg-blue-900 text-white rounded-lg font-bold">
+              <i class="fa-solid fa-floppy-disk mr-1"></i> Enregistrer les appréciations
+            </button>
+          </div>
+        </form>
+      `);
+
+      document.getElementById("appreciationForm").addEventListener("submit", (ev) => {
+        ev.preventDefault();
+        const fd = new FormData(ev.target);
+        const id = `${e.id}_T${trim}`;
+        const payload = {
+          id,
+          eleveId: e.id,
+          trimestre: trim,
+          ppAppreciation: String(fd.get("ppAppreciation") || "").trim(),
+          directeurAppreciation: String(fd.get("directeurAppreciation") || "").trim()
+        };
+        const idx = db.appreciations.findIndex(a => a.id === id);
+        if (idx >= 0) db.appreciations[idx] = payload;
+        else db.appreciations.push(payload);
+
+        saveDB("APPRECIATION_BULLETIN", `${e.nom} ${e.prenoms} (T${trim})`, [
+          { col: "appreciations", item: payload, id }
+        ]);
+        closeModal();
+        navigate("pedagogie");
+        notify("Appréciations enregistrées et synchronisées.", "success");
+      });
+    }
+
+    function getFinanceSummary() {
+      const recettes = db.finances.filter(f => f.type === "RECETTE").reduce((s, f) => s + Number(f.montant), 0);
+      const depenses = db.finances.filter(f => f.type === "DEPENSE").reduce((s, f) => s + Number(f.montant), 0);
+      const solde = recettes - depenses;
+      const totalDu = db.eleves.reduce((s, e) => s + Number(e.fraisDu || 0), 0);
+      const totalPaye = db.eleves.reduce((s, e) => s + Number(e.fraisPaye || 0), 0);
+      const resteAPayer = Math.max(0, totalDu - totalPaye);
+      const aJour = db.eleves.filter(e => Number(e.fraisPaye || 0) >= Number(e.fraisDu || 0)).length;
+      const impayes = db.eleves.length - aJour;
+      return { recettes, depenses, solde, totalDu, totalPaye, resteAPayer, aJour, impayes };
+    }
+
+    function formatFCFA(val) {
+      return Number(val || 0).toLocaleString("fr-FR") + " FCFA";
+    }
+
+    function renderDashboard() {
+      const eleves = getScopedEleves();
+      const garcons = eleves.filter(e => e.sexe === "M").length;
+      const filles = eleves.filter(e => e.sexe === "F").length;
+      const enseignants = db.personnel.filter(p => p.type === "ENSEIGNANT").length;
+      const absences = db.vie_scolaire.filter(v => v.type.includes("ABSENCE")).length;
+      const moyennes = eleves.map(e => computeEleveMoyenneGenerale(e.id)).filter(m => m !== null);
+      const moyGlobale = moyennes.length ? (moyennes.reduce((a, b) => a + b, 0) / moyennes.length).toFixed(2) : "N/A";
+      const tauxReussite = moyennes.length ? ((moyennes.filter(m => m >= 10).length / moyennes.length) * 100).toFixed(1) + "%" : "N/A";
+      const fin = getFinanceSummary();
+      const canSeeFin = ["DIRECTEUR", "COMPTABLE"].includes(currentUser.role);
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-xl font-extrabold text-bleu-inst">Tableau de bord — ${db.config.nom}</h2>
+              <p class="text-xs text-slate-500">Profil actif : <strong>${currentUser.role}</strong> • ${db.config.commune}, ${db.config.departement}</p>
+            </div>
+            <button onclick="navigate('rapports')" class="px-3 py-2 bg-or-inst hover:bg-amber-500 text-slate-950 font-bold rounded-lg text-xs shadow">
+              <i class="fa-solid fa-file-export mr-1"></i> Rapports PDF / Excel
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            ${kpiCard("Effectif Élèves", eleves.length, `${garcons} G • ${filles} F`, "fa-users", "bg-blue-900")}
+            ${kpiCard("Classes ouvertes", db.classes.length, `${enseignants} Enseignants`, "fa-chalkboard", "bg-indigo-800")}
+            ${kpiCard("Absences / Retards", absences, `${db.vie_scolaire.length} événements`, "fa-calendar-xmark", "bg-amber-600")}
+            ${kpiCard("Moyenne / Réussite", moyGlobale + "/20", `Réussite : ${tauxReussite}`, "fa-award", "bg-emerald-800")}
+          </div>
+
+          ${canSeeFin ? `
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            ${kpiCard("Total Recettes", formatFCFA(fin.recettes), `Reste à payer : ${formatFCFA(fin.resteAPayer)}`, "fa-arrow-trend-up", "bg-emerald-700")}
+            ${kpiCard("Total Dépenses", formatFCFA(fin.depenses), `${db.finances.length} opérations`, "fa-arrow-trend-down", "bg-rose-700")}
+            ${kpiCard("Solde Disponible", formatFCFA(fin.solde), `${fin.aJour} à jour / ${fin.impayes} impayés`, "fa-wallet", "bg-bleu-inst")}
+          </div>` : ""}
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white p-4 rounded-xl shadow border border-slate-200">
+              <h3 class="font-bold text-sm text-bleu-inst mb-3">Répartition des élèves par classe</h3>
+              <canvas id="chartClasses" height="180"></canvas>
+            </div>
+            <div class="bg-white p-4 rounded-xl shadow border border-slate-200">
+              <h3 class="font-bold text-sm text-bleu-inst mb-3">${canSeeFin ? "Recettes vs Dépenses (FCFA)" : "Événements de vie scolaire"}</h3>
+              <canvas id="chartSecondary" height="180"></canvas>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function kpiCard(title, value, sub, icon, colorClass) {
+      return `
+        <div class="bg-white rounded-xl shadow border border-slate-200 p-4 flex items-start justify-between">
+          <div>
+            <p class="text-[11px] font-bold uppercase text-slate-500">${title}</p>
+            <p class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">${value}</p>
+            <p class="text-xs text-slate-500 mt-1">${sub}</p>
+          </div>
+          <div class="${colorClass} text-white w-10 h-10 rounded-lg flex items-center justify-center shrink-0">
+            <i class="fa-solid ${icon}"></i>
+          </div>
+        </div>
+      `;
+    }
+
+    function initDashboardCharts() {
+      Object.values(charts).forEach(c => c.destroy && c.destroy());
+      const ctx1 = document.getElementById("chartClasses");
+      if (ctx1) {
+        charts.c1 = new Chart(ctx1, {
+          type: "bar",
+          data: {
+            labels: db.classes.map(c => c.code),
+            datasets: [{ label: "Élèves", data: db.classes.map(c => db.eleves.filter(e => e.classeId === c.id).length), backgroundColor: "#1E40AF", borderRadius: 6 }]
+          },
+          options: { responsive: true, plugins: { legend: { display: false } } }
+        });
+      }
+      const ctx2 = document.getElementById("chartSecondary");
+      if (ctx2) {
+        const canSeeFin = ["DIRECTEUR", "COMPTABLE"].includes(currentUser.role);
+        if (canSeeFin) {
+          const fin = getFinanceSummary();
+          charts.c2 = new Chart(ctx2, {
+            type: "doughnut",
+            data: {
+              labels: ["Recettes", "Dépenses", "Reste à recouvrer"],
+              datasets: [{ data: [fin.recettes, fin.depenses, fin.resteAPayer], backgroundColor: ["#059669", "#E11D48", "#F59E0B"] }]
+            }
+          });
+        } else {
+          charts.c2 = new Chart(ctx2, {
+            type: "pie",
+            data: {
+              labels: ["Absences", "Retards", "Autres"],
+              datasets: [{
+                data: [
+                  db.vie_scolaire.filter(v => v.type.includes("ABSENCE")).length,
+                  db.vie_scolaire.filter(v => v.type.includes("RETARD")).length,
+                  db.vie_scolaire.filter(v => !v.type.includes("ABSENCE") && !v.type.includes("RETARD")).length
+                ],
+                backgroundColor: ["#DC2626", "#F59E0B", "#0F294A"]
+              }]
+            }
+          });
+        }
+      }
+    }
+
+    function renderEleves() {
+      const list = getScopedEleves();
+      return `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-xl font-extrabold text-bleu-inst">Gestion des élèves</h2>
+              <p class="text-xs text-slate-500">Fiches individuelles, inscriptions, import Excel (.xlsx) et situation de scolarité</p>
+            </div>
+            ${currentUser.role !== "PP" ? `
+              <div class="flex flex-wrap gap-2">
+                <button onclick="openImportElevesModal()" class="px-3 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-lg text-xs">
+                  <i class="fa-solid fa-file-import mr-1"></i> Importer Excel (.xlsx)
+                </button>
+                <button onclick="openEleveModal()" class="px-4 py-2 bg-bleu-inst hover:bg-blue-900 text-white font-bold rounded-lg text-xs">
+                  <i class="fa-solid fa-user-plus mr-1"></i> Nouvel élève
+                </button>
+              </div>` : ""}
+          </div>
+
+          <div class="bg-white rounded-xl shadow border border-slate-200 overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="bg-slate-100 text-bleu-inst uppercase text-[11px]">
+                <tr>
+                  <th class="p-3">Matricule</th>
+                  <th class="p-3">Élève</th>
+                  <th class="p-3">Sexe</th>
+                  <th class="p-3">Classe</th>
+                  <th class="p-3">Parent / Contact</th>
+                  <th class="p-3">Scolarité</th>
+                  <th class="p-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${list.length === 0 ? `<tr><td colspan="7" class="p-6 text-center text-slate-500 text-xs">Aucun élève enregistré. Utilisez « Nouvel élève » ou « Importer Excel (.xlsx) ».</td></tr>` : ""}
+                ${list.map(e => {
+                  const soldeEleve = Number(e.fraisDu || 0) - Number(e.fraisPaye || 0);
+                  return `
+                    <tr class="hover:bg-slate-50">
+                      <td class="p-3 font-mono text-xs">${e.matricule}</td>
+                      <td class="p-3 font-bold flex items-center gap-2">
+                        ${e.photoBase64 ? `<img src="${e.photoBase64}" class="w-7 h-7 rounded-full object-cover border" />` : `<span class="w-7 h-7 rounded-full bg-blue-100 text-blue-900 flex items-center justify-center text-xs font-bold">${e.nom[0]}</span>`}
+                        <span>${e.nom} ${e.prenoms}</span>
+                      </td>
+                      <td class="p-3">${e.sexe}</td>
+                      <td class="p-3"><span class="px-2 py-0.5 bg-blue-50 text-blue-900 rounded font-semibold text-xs">${e.classeId}</span></td>
+                      <td class="p-3 text-xs">${e.nomPere || "-"}<br><span class="text-slate-500">${e.contactParent || ""}</span></td>
+                      <td class="p-3 text-xs">
+                        ${soldeEleve <= 0
+                          ? `<span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-full font-bold">À jour</span>`
+                          : `<span class="px-2 py-0.5 bg-amber-100 text-amber-900 rounded-full font-bold">Reste ${formatFCFA(soldeEleve)}</span>`}
+                      </td>
+                      <td class="p-3 text-right space-x-1">
+                        <button onclick="viewEleveFiche('${e.id}')" title="Voir fiche" class="px-2 py-1 bg-slate-200 hover:bg-slate-300 rounded text-xs"><i class="fa-solid fa-id-card"></i></button>
+                        ${currentUser.role !== "PP" ? `
+                          <button onclick="openEleveModal('${e.id}')" title="Modifier" class="px-2 py-1 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded text-xs"><i class="fa-solid fa-pen"></i></button>
+                          ${currentUser.role === "DIRECTEUR" ? `<button onclick="deleteEleve('${e.id}')" title="Supprimer" class="px-2 py-1 bg-red-100 hover:bg-red-200 text-red-800 rounded text-xs"><i class="fa-solid fa-trash"></i></button>` : ""}` : ""}
+                      </td>
+                    </tr>`;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function downloadElevesTemplate() {
+      const sample = [{
+        Matricule: "CEG-26-001",
+        Nom: "DOSSOU",
+        Prenoms: "Kévin",
+        Sexe: "M",
+        DateNaissance: "2013-06-15",
+        LieuNaissance: "Kétou",
+        Classe: "6e M1",
+        NomPere: "DOSSOU Paul",
+        NomMere: "AÏSSI Jeanne",
+        ContactParent: "+229 01 97 12 34 56",
+        Adresse: "Kétou",
+        FraisDu: 15000,
+        FraisPaye: 0
+      }];
+      const ws = XLSX.utils.json_to_sheet(sample);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Modele_Eleves");
+      XLSX.writeFile(wb, "Modele_Import_Eleves_CEG_Effehoute.xlsx");
+    }
+
+    function openImportElevesModal() {
+      openModal("Import massif d'élèves (.xlsx)", `
+        <div class="space-y-4 text-xs">
+          <div class="bg-blue-50 border border-blue-200 p-3 rounded-lg text-blue-950">
+            <p class="font-bold mb-1">Colonnes attendues dans le fichier Excel :</p>
+            <p class="font-mono text-[11px]">Matricule, Nom, Prenoms, Sexe (M/F), DateNaissance, LieuNaissance, Classe, NomPere, NomMere, ContactParent, Adresse, FraisDu, FraisPaye</p>
+            <button type="button" onclick="downloadElevesTemplate()" class="mt-2 px-3 py-1.5 bg-bleu-inst text-white rounded font-bold">
+              <i class="fa-solid fa-download mr-1"></i> Télécharger le modèle Excel
+            </button>
+          </div>
+
+          <form id="importElevesForm" class="space-y-3">
+            <div>
+              <label class="font-bold block mb-1">Sélectionner le fichier (.xlsx ou .csv) *</label>
+              <input type="file" id="elevesExcelFile" accept=".xlsx,.xls,.csv" required class="w-full border p-2 rounded" />
+            </div>
+            <div id="importElevesPreview" class="max-h-40 overflow-auto border rounded p-2 bg-slate-50 hidden"></div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 bg-slate-200 rounded font-bold">Annuler</button>
+              <button type="submit" class="px-4 py-2 bg-emerald-700 text-white rounded font-bold">
+                <i class="fa-solid fa-upload mr-1"></i> Lancer l'importation
+              </button>
+            </div>
+          </form>
+        </div>
+      `);
+
+      let parsedRows = [];
+      document.getElementById("elevesExcelFile").addEventListener("change", (ev) => {
+        const file = ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const data = new Uint8Array(e.target.result);
+          const wb = XLSX.read(data, { type: "array" });
+          const sheet = wb.Sheets[wb.SheetNames[0]];
+          parsedRows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
+          const prev = document.getElementById("importElevesPreview");
+          prev.classList.remove("hidden");
+          prev.innerHTML = `<p class="font-bold mb-1 text-emerald-800">${parsedRows.length} ligne(s) détectée(s) :</p>` +
+            parsedRows.slice(0, 5).map(r => `<div>• <strong>${r.Matricule || "?"}</strong> — ${r.Nom || ""} ${r.Prenoms || ""} (${r.Classe || "6e M1"})</div>`).join("");
+        };
+        reader.readAsArrayBuffer(file);
+      });
+
+      document.getElementById("importElevesForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!parsedRows.length) return notify("Aucune ligne valide détectée dans le fichier.", "error");
+
+        let added = 0, updated = 0;
+        const syncTargets = [];
+        parsedRows.forEach((r, i) => {
+          const nom = String(r.Nom || "").trim().toUpperCase();
+          const prenoms = String(r.Prenoms || "").trim();
+          if (!nom || !prenoms) return;
+
+          const matricule = String(r.Matricule || `CEG-26-IMP-${Date.now()}_${i}`).trim();
+          const classeId = String(r.Classe || db.classes[0]?.id || "6e M1").trim();
+          if (!db.classes.some(c => c.id === classeId)) {
+            const newCls = { id: classeId, code: classeId, niveau: classeId.split(" ")[0] || classeId, serie: "Moderne", frais: db.config.fraisScolariteDefaut, pp: "" };
+            db.classes.push(newCls);
+            syncTargets.push({ col: "classes", item: newCls, id: newCls.id });
+          }
+
+          const existingIdx = db.eleves.findIndex(x => x.matricule.toLowerCase() === matricule.toLowerCase());
+          const existing = existingIdx >= 0 ? db.eleves[existingIdx] : null;
+          const fraisDu = Number(r.FraisDu !== "" ? r.FraisDu : (existing?.fraisDu ?? db.config.fraisScolariteDefaut));
+          const fraisPaye = Number(r.FraisPaye !== "" ? r.FraisPaye : (existing?.fraisPaye ?? 0));
+
+          const payload = {
+            id: existing?.id || `EL_IMP_${Date.now()}_${i}`,
+            matricule,
+            nom,
+            prenoms,
+            sexe: String(r.Sexe || "M").trim().toUpperCase() === "F" ? "F" : "M",
+            dateNaissance: String(r.DateNaissance || existing?.dateNaissance || ""),
+            lieuNaissance: String(r.LieuNaissance || existing?.lieuNaissance || "Kétou"),
+            classeId,
+            nomPere: String(r.NomPere || existing?.nomPere || ""),
+            nomMere: String(r.NomMere || existing?.nomMere || ""),
+            contactParent: String(r.ContactParent || existing?.contactParent || ""),
+            adresse: String(r.Adresse || existing?.adresse || ""),
+            photoBase64: existing?.photoBase64 || "",
+            fraisDu: isNaN(fraisDu) ? db.config.fraisScolariteDefaut : fraisDu,
+            fraisPaye: isNaN(fraisPaye) ? 0 : fraisPaye,
+            statut: "ACTIF"
+          };
+
+          if (existingIdx >= 0) { db.eleves[existingIdx] = payload; updated++; }
+          else { db.eleves.push(payload); added++; }
+          syncTargets.push({ col: "eleves", item: payload, id: payload.id });
+        });
+
+        saveDB("IMPORT_EXCEL_ELEVES", `${added} ajouté(s), ${updated} mis à jour`, syncTargets);
+        closeModal();
+        navigate("eleves");
+        notify(`Import élèves terminé : ${added} ajouté(s), ${updated} mis à jour.`, "success");
+      });
+    }
+
+    function compressImageToBase64(file, maxSize = 150, quality = 0.7) {
+      return new Promise((resolve) => {
+        if (!file) return resolve("");
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            canvas.width = maxSize;
+            canvas.height = maxSize;
+            canvas.getContext("2d").drawImage(img, 0, 0, maxSize, maxSize);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function openEleveModal(eleveId = null) {
+      const existing = eleveId ? db.eleves.find(x => x.id === eleveId) : null;
+      openModal(existing ? "Modifier élève" : "Inscription d'un élève", `
+        <form id="eleveForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div><label class="font-bold">Matricule *</label><input name="matricule" required value="${existing?.matricule || "CEG-26-00" + (db.eleves.length + 1)}" class="w-full border p-2 rounded mt-1" /></div>
+          <div><label class="font-bold">Classe *</label>
+            <select name="classeId" class="w-full border p-2 rounded mt-1">
+              ${db.classes.map(c => `<option value="${c.id}" ${existing?.classeId === c.id ? "selected" : ""}>${c.code}</option>`).join("")}
+            </select>
+          </div>
+          <div><label class="font-bold">Nom *</label><input name="nom" required value="${existing?.nom || ""}" class="w-full border p-2 rounded mt-1" /></div>
+          <div><label class="font-bold">Prénoms *</label><input name="prenoms" required value="${existing?.prenoms || ""}" class="w-full border p-2 rounded mt-1" /></div>
+          <div><label class="font-bold">Sexe *</label>
+            <select name="sexe" class="w-full border p-2 rounded mt-1">
+              <option value="M" ${existing?.sexe === "M" ? "selected" : ""}>Masculin (M)</option>
+              <option value="F" ${existing?.sexe === "F" ? "selected" : ""}>Féminin (F)</option>
+            </select>
+          </div>
+          <div><label class="font-bold">Date de naissance</label><input type="date" name="dateNaissance" value="${existing?.dateNaissance || ""}" class="w-full border p-2 rounded mt-1" /></div>
+          <div><label class="font-bold">Lieu de naissance</label><input name="lieuNaissance" value="${existing?.lieuNaissance || "Kétou"}" class="w-full border p-2 rounded mt-1" /></div>
+          <div><label class="font-bold">Contact parent / tuteur</label><input name="contactParent" value="${existing?.contactParent || ""}" class="w-full border p-2 rounded mt-1" /></div>
+          <div><label class="font-bold">Nom du père</label><input name="nomPere" value="${existing?.nomPere || ""}" class="w-full border p-2 rounded mt-1" /></div>
+          <div><label class="font-bold">Nom de la mère</label><input name="nomMere" value="${existing?.nomMere || ""}" class="w-full border p-2 rounded mt-1" /></div>
+          <div class="sm:col-span-2"><label class="font-bold">Adresse</label><input name="adresse" value="${existing?.adresse || ""}" class="w-full border p-2 rounded mt-1" /></div>
+          <div class="sm:col-span-2"><label class="font-bold">Photo (compressée automatiquement)</label><input type="file" id="photoInput" accept="image/*" class="w-full border p-1.5 rounded mt-1" /></div>
+          <div class="sm:col-span-2 flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 bg-slate-200 rounded font-bold">Annuler</button>
+            <button type="submit" class="px-4 py-2 bg-bleu-inst text-white rounded font-bold">Enregistrer</button>
+          </div>
+        </form>
+      `);
+
+      document.getElementById("eleveForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const file = document.getElementById("photoInput").files[0];
+        const photoBase64 = file ? await compressImageToBase64(file) : (existing?.photoBase64 || "");
+        const classeObj = db.classes.find(c => c.id === fd.get("classeId"));
+
+        const payload = {
+          id: existing?.id || "EL_" + Date.now(),
+          matricule: fd.get("matricule"),
+          nom: fd.get("nom").toUpperCase(),
+          prenoms: fd.get("prenoms"),
+          sexe: fd.get("sexe"),
+          dateNaissance: fd.get("dateNaissance"),
+          lieuNaissance: fd.get("lieuNaissance"),
+          classeId: fd.get("classeId"),
+          nomPere: fd.get("nomPere"),
+          nomMere: fd.get("nomMere"),
+          contactParent: fd.get("contactParent"),
+          adresse: fd.get("adresse"),
+          photoBase64,
+          fraisDu: existing?.fraisDu ?? (classeObj?.frais || db.config.fraisScolariteDefaut),
+          fraisPaye: existing?.fraisPaye ?? 0,
+          statut: "ACTIF"
+        };
+
+        if (existing) {
+          db.eleves = db.eleves.map(x => x.id === existing.id ? payload : x);
+          saveDB("MODIF_ELEVE", payload.matricule, [{ col: "eleves", item: payload, id: payload.id }]);
+        } else {
+          db.eleves.push(payload);
+          saveDB("INSCRIPTION_ELEVE", payload.matricule, [{ col: "eleves", item: payload, id: payload.id }]);
+        }
+        closeModal();
+        navigate("eleves");
+        notify("Fiche élève enregistrée.", "success");
+      });
+    }
+
+    function viewEleveFiche(id) {
+      const e = db.eleves.find(x => x.id === id);
+      if (!e) return;
+      const moyGen = computeEleveMoyenneGenerale(e.id);
+      openModal(`Fiche individuelle — ${e.nom} ${e.prenoms}`, `
+        <div class="space-y-3 text-xs">
+          <div class="flex items-center gap-4 bg-slate-50 p-3 rounded-lg border">
+            ${e.photoBase64 ? `<img src="${e.photoBase64}" class="w-16 h-16 rounded-lg object-cover border" />` : `<div class="w-16 h-16 rounded-lg bg-bleu-inst text-white flex items-center justify-center text-xl font-bold">${e.nom[0]}</div>`}
+            <div>
+              <p class="font-extrabold text-sm text-bleu-inst">${e.nom} ${e.prenoms} (${e.matricule})</p>
+              <p>Classe : <strong>${e.classeId}</strong> • Sexe : <strong>${e.sexe}</strong></p>
+              <p>Né(e) le ${e.dateNaissance || "-"} à ${e.lieuNaissance || "-"}</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="p-2.5 border rounded"><strong>Père :</strong> ${e.nomPere || "-"}</div>
+            <div class="p-2.5 border rounded"><strong>Mère :</strong> ${e.nomMere || "-"}</div>
+            <div class="p-2.5 border rounded"><strong>Contact :</strong> ${e.contactParent || "-"}</div>
+            <div class="p-2.5 border rounded"><strong>Moyenne gén. :</strong> ${moyGen !== null ? moyGen + "/20 (" + getMention(moyGen) + ")" : "Non calculée"}</div>
+          </div>
+        </div>
+      `);
+    }
+
+    function deleteEleve(id) {
+      if (!confirm("Supprimer définitivement cet élève ?")) return;
+      db.eleves = db.eleves.filter(e => e.id !== id);
+      removeDoc("eleves", id);
+      saveDB("SUPPR_ELEVE", id);
+      navigate("eleves");
+      notify("Élève supprimé.", "info");
+    }
+
+    function renderAdministration() {
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-xl font-extrabold text-bleu-inst">Administration, Personnel &amp; Archives</h2>
+              <p class="text-xs text-slate-500">Personnel enseignant/administratif, courriers, notes de service et paramètres</p>
+            </div>
+            ${currentUser.role === "DIRECTEUR" ? `
+              <button onclick="openPersonnelModal()" class="px-4 py-2 bg-bleu-inst text-white font-bold rounded-lg text-xs">
+                <i class="fa-solid fa-plus mr-1"></i> Ajouter personnel
+              </button>` : ""}
+          </div>
+
+          <div class="bg-white rounded-xl shadow border border-slate-200 overflow-x-auto">
+            <div class="p-3 border-b font-bold text-xs uppercase text-bleu-inst">Personnel de l'établissement (${db.personnel.length})</div>
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="bg-slate-100 text-bleu-inst uppercase text-[11px]">
+                <tr><th class="p-3">Matricule</th><th class="p-3">Nom &amp; Prénoms</th><th class="p-3">Type</th><th class="p-3">Fonction / Matière</th><th class="p-3">Contact</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${db.personnel.length === 0 ? `<tr><td colspan="5" class="p-6 text-center text-slate-500 text-xs">Aucun membre du personnel enregistré.</td></tr>` : ""}
+                ${db.personnel.map(p => `
+                  <tr>
+                    <td class="p-3 font-mono text-xs">${p.matricule}</td>
+                    <td class="p-3 font-bold">${p.nom} ${p.prenoms}</td>
+                    <td class="p-3"><span class="px-2 py-0.5 rounded text-xs font-semibold ${p.type === "ENSEIGNANT" ? "bg-blue-100 text-blue-900" : "bg-amber-100 text-amber-900"}">${p.type}</span></td>
+                    <td class="p-3 text-xs">${p.fonction} (${p.matiere})</td>
+                    <td class="p-3 text-xs">${p.telephone}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-xl shadow border border-slate-200 p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-sm text-bleu-inst">Courriers, Décisions &amp; Notes de service</h3>
+                ${currentUser.role === "DIRECTEUR" ? `<button onclick="openArchiveModal()" class="px-2.5 py-1 bg-or-inst text-slate-950 font-bold rounded text-xs">+ Ajouter</button>` : ""}
+              </div>
+              <div class="space-y-2 text-xs">
+                ${db.archives_admin.length === 0 ? `<p class="text-slate-500">Aucun document archivé.</p>` : ""}
+                ${db.archives_admin.map(a => `
+                  <div class="p-3 bg-slate-50 rounded-lg border">
+                    <div class="flex justify-between font-bold text-bleu-inst"><span>[${a.type}] ${a.reference}</span><span>${a.date}</span></div>
+                    <p class="font-semibold mt-1">${a.objet}</p>
+                    <p class="text-slate-600 mt-0.5">${a.resume}</p>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+
+            ${currentUser.role === "DIRECTEUR" ? `
+            <div class="bg-white rounded-xl shadow border border-slate-200 p-4 space-y-3">
+              <h3 class="font-bold text-sm text-bleu-inst">Paramètres généraux de l'établissement</h3>
+              <form id="configForm" class="space-y-2.5 text-xs">
+                <div><label class="font-bold">Année scolaire</label><input name="anneeScolaire" value="${db.config.anneeScolaire}" class="w-full border p-2 rounded mt-1" /></div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div><label class="font-bold">Trimestre actif</label>
+                    <select name="trimestreActif" class="w-full border p-2 rounded mt-1">
+                      <option value="1" ${db.config.trimestreActif == 1 ? "selected" : ""}>1er Trimestre</option>
+                      <option value="2" ${db.config.trimestreActif == 2 ? "selected" : ""}>2e Trimestre</option>
+                      <option value="3" ${db.config.trimestreActif == 3 ? "selected" : ""}>3e Trimestre</option>
+                    </select>
+                  </div>
+                  <div><label class="font-bold">Coefficient Composition</label>
+                    <select name="poidsCompo" class="w-full border p-2 rounded mt-1">
+                      <option value="1" ${db.config.poidsCompo == 1 ? "selected" : ""}>Poids 1</option>
+                      <option value="2" ${db.config.poidsCompo == 2 ? "selected" : ""}>Poids 2</option>
+                    </select>
+                  </div>
+                </div>
+                <button type="submit" class="px-4 py-2 bg-bleu-inst text-white font-bold rounded">Enregistrer configuration</button>
+              </form>
+            </div>` : ""}
+          </div>
+        </div>
+      `;
+    }
+
+    function openPersonnelModal() {
+      openModal("Ajouter un membre du personnel", `
+        <form id="persForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div><label class="font-bold">Matricule *</label><input name="matricule" required value="PERS-0${db.personnel.length + 1}" class="w-full border p-2 rounded mt-1" /></div>
+          <div><label class="font-bold">Type *</label>
+            <select name="type" class="w-full border p-2 rounded mt-1">
+              <option value="ENSEIGNANT">ENSEIGNANT</option>
+              <option value="ADMINISTRATIF">ADMINISTRATIF</option>
+            </select>
+          </div>
+          <div><label class="font-bold">Nom *</label><input name="nom" required class="w-full border p-2 rounded mt-1" /></div>
+          <div><label class="font-bold">Prénoms *</label><input name="prenoms" required class="w-full border p-2 rounded mt-1" /></div>
+          <div><label class="font-bold">Fonction</label><input name="fonction" value="Professeur" class="w-full border p-2 rounded mt-1" /></div>
+          <div><label class="font-bold">Matière principale</label><input name="matiere" value="Mathématiques" class="w-full border p-2 rounded mt-1" /></div>
+          <div class="sm:col-span-2"><label class="font-bold">Téléphone</label><input name="telephone" class="w-full border p-2 rounded mt-1" /></div>
+          <div class="sm:col-span-2 flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 bg-slate-200 rounded font-bold">Annuler</button>
+            <button type="submit" class="px-4 py-2 bg-bleu-inst text-white rounded font-bold">Enregistrer</button>
+          </div>
+        </form>
+      `);
+      document.getElementById("persForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const item = {
+          id: "P_" + Date.now(),
+          matricule: fd.get("matricule"),
+          nom: fd.get("nom").toUpperCase(),
+          prenoms: fd.get("prenoms"),
+          type: fd.get("type"),
+          fonction: fd.get("fonction"),
+          matiere: fd.get("matiere"),
+          telephone: fd.get("telephone"),
+          classesAffectees: []
+        };
+        db.personnel.push(item);
+        saveDB("AJOUT_PERSONNEL", fd.get("nom"), [{ col: "personnel", item, id: item.id }]);
+        closeModal();
+        navigate("administration");
+        notify("Membre du personnel ajouté.", "success");
+      });
+    }
+
+    function openArchiveModal() {
+      openModal("Nouveau courrier / note de service", `
+        <form id="archForm" class="space-y-3 text-xs">
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="font-bold">Type</label><select name="type" class="w-full border p-2 rounded mt-1"><option>DECISION</option><option>COURRIER</option><option>REUNION</option></select></div>
+            <div><label class="font-bold">Référence</label><input name="reference" required value="NS-2026-00${db.archives_admin.length + 1}" class="w-full border p-2 rounded mt-1" /></div>
+          </div>
+          <div><label class="font-bold">Objet *</label><input name="objet" required class="w-full border p-2 rounded mt-1" /></div>
+          <div><label class="font-bold">Résumé / Contenu</label><textarea name="resume" rows="3" class="w-full border p-2 rounded mt-1"></textarea></div>
+          <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="px-4 py-2 bg-slate-200 rounded font-bold">Annuler</button><button type="submit" class="px-4 py-2 bg-bleu-inst text-white rounded font-bold">Archiver</button></div>
+        </form>
+      `);
+      document.getElementById("archForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const item = {
+          id: "AR_" + Date.now(),
+          type: fd.get("type"),
+          reference: fd.get("reference"),
+          objet: fd.get("objet"),
+          date: new Date().toISOString().slice(0, 10),
+          resume: fd.get("resume")
+        };
+        db.archives_admin.unshift(item);
+        saveDB("AJOUT_ARCHIVE", fd.get("reference"), [{ col: "archives_admin", item, id: item.id }]);
+        closeModal();
+        navigate("administration");
+        notify("Document archivé.", "success");
+      });
+    }
+
+    document.addEventListener("submit", (e) => {
+      if (e.target && e.target.id === "configForm") {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        db.config.anneeScolaire = fd.get("anneeScolaire");
+        db.config.trimestreActif = Number(fd.get("trimestreActif"));
+        db.config.poidsCompo = Number(fd.get("poidsCompo"));
+        saveDB("MAJ_CONFIG", db.config.anneeScolaire, [{ col: "config", item: db.config, id: "general" }]);
+        document.getElementById("headerContext").textContent = `• ${db.config.anneeScolaire} • T${db.config.trimestreActif}`;
+        notify("Configuration mise à jour.", "success");
+      }
+    });
+
+    function changePedagoClass(classId) {
+      selectedPedagoClass = classId;
+      navigate("pedagogie");
+    }
+
+    function exportClasseNotesExcel(classId) {
+      const targetClass = classId || selectedPedagoClass || (db.classes[0]?.id || "6e M1");
+      const ranked = getRankedClassEleves(targetClass);
+      if (!ranked.length) return notify(`Aucun élève trouvé dans la classe ${targetClass}.`, "error");
+
+      const rows = ranked.map(row => {
+        const app = getEleveAppreciations(row.eleve.id, db.config.trimestreActif);
+        const obj = {
+          Rang: row.rang,
+          Matricule: row.eleve.matricule,
+          Nom: row.eleve.nom,
+          Prenoms: row.eleve.prenoms,
+          Sexe: row.eleve.sexe
+        };
+        db.matieres.forEach(m => {
+          const info = row.parMatiere[m.id] || { noteObj: {}, moy: null };
+          obj[`${m.code}_D1`] = info.noteObj.d1 ?? "";
+          obj[`${m.code}_D2`] = info.noteObj.d2 ?? "";
+          obj[`${m.code}_Compo`] = info.noteObj.compo ?? "";
+          obj[`${m.code}_Moy(c${m.coeff})`] = info.moy !== null ? info.moy : "";
+        });
+        obj["Moyenne_Generale"] = row.moyGen !== null ? row.moyGen : "";
+        obj["Mention"] = getMention(row.moyGen);
+        obj["Appreciation_PP"] = app.ppAppreciation;
+        obj["Appreciation_Directeur"] = app.directeurAppreciation;
+        return obj;
+      });
+
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, `Notes_${targetClass.replace(/\s+/g, "_")}`);
+      XLSX.writeFile(wb, `CEG_Effehoute_Bilan_Notes_${targetClass.replace(/\s+/g, "_")}_T${db.config.trimestreActif}.xlsx`);
+      saveDB("EXPORT_EXCEL_CLASSE", `${targetClass} (T${db.config.trimestreActif})`);
+      notify(`Export Excel complet de la classe ${targetClass} généré.`, "success");
+    }
+
+    function drawBulletinPage(doc, eleve, rangLabel = "-") {
+      doc.setFillColor(15, 41, 74);
+      doc.rect(0, 0, 210, 32, "F");
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(13);
+      doc.text("GESTION INTÉGRÉE CEG EFFEHOUTE", 14, 14);
+      doc.setFontSize(9);
+      doc.setTextColor(251, 191, 36);
+      doc.text("Commune de Kétou – Département du Plateau – Bénin | Bulletin de notes", 14, 23);
+
+      doc.setTextColor(15, 23, 42);
+      doc.setFontSize(10);
+      doc.text(`Élève : ${eleve.nom} ${eleve.prenoms}   |   Matricule : ${eleve.matricule}   |   Classe : ${eleve.classeId}`, 14, 42);
+      doc.text(`Année scolaire : ${db.config.anneeScolaire}   |   Trimestre : ${db.config.trimestreActif}   |   Rang : ${rangLabel}`, 14, 48);
+
+      const rows = db.matieres.map(m => {
+        const n = db.notes.find(x => x.eleveId === eleve.id && x.matiereId === m.id) || {};
+        const st = computeNoteStats(n);
+        return [
+          m.libelle,
+          m.coeff,
+          n.d1 ?? "-",
+          n.d2 ?? "-",
+          n.compo ?? "-",
+          st.moy !== null ? st.moy : "-",
+          st.moy !== null ? (st.moy * m.coeff).toFixed(2) : "-"
+        ];
+      });
+
+      doc.autoTable({
+        startY: 54,
+        head: [["Matière", "Coeff", "D1", "D2", "Compo", "Moy/20", "Pts"]],
+        body: rows
+      });
+
+      const moyGen = computeEleveMoyenneGenerale(eleve.id);
+      const app = getEleveAppreciations(eleve.id, db.config.trimestreActif);
+      let y = (doc.lastAutoTable?.finalY || 120) + 10;
+
+      doc.setFontSize(11);
+      doc.setFont(undefined, "bold");
+      doc.text(`Moyenne Générale : ${moyGen !== null ? moyGen + " / 20" : "Non disponible"}   —   Mention : ${getMention(moyGen)}`, 14, y);
+
+      y += 8;
+      doc.setDrawColor(15, 41, 74);
+      doc.setFillColor(248, 250, 252);
+      doc.rect(14, y, 182, 38, "FD");
+
+      doc.setFontSize(9.5);
+      doc.setTextColor(15, 41, 74);
+      doc.text("Appréciation du Professeur Principal :", 18, y + 7);
+      doc.setFont(undefined, "normal");
+      doc.setTextColor(30, 41, 59);
+      const ppLines = doc.splitTextToSize(app.ppAppreciation || "-", 174);
+      doc.text(ppLines.slice(0, 2), 18, y + 12);
+
+      doc.setFont(undefined, "bold");
+      doc.setTextColor(15, 41, 74);
+      doc.text("Appréciation du Directeur :", 18, y + 24);
+      doc.setFont(undefined, "normal");
+      doc.setTextColor(30, 41, 59);
+      const dirLines = doc.splitTextToSize(app.directeurAppreciation || "-", 174);
+      doc.text(dirLines.slice(0, 2), 18, y + 29);
+
+      doc.setFontSize(8);
+      doc.setTextColor(100, 116, 139);
+      doc.text("Conçu par Parfait AKANRO — Document généré par GESTION INTÉGRÉE CEG EFFEHOUTE", 14, 285);
+    }
+
+    function generateClasseBulletinsPDF(classId) {
+      const targetClass = classId || selectedPedagoClass || (db.classes[0]?.id || "6e M1");
+      const ranked = getRankedClassEleves(targetClass);
+      if (!ranked.length) return notify(`Aucun élève trouvé dans la classe ${targetClass}.`, "error");
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+
+      ranked.forEach((row, idx) => {
+        if (idx > 0) doc.addPage();
+        drawBulletinPage(doc, row.eleve, row.rang);
+      });
+
+      const safeClass = targetClass.replace(/\s+/g, "_");
+      doc.save(`CEG_Effehoute_Bulletins_${safeClass}_T${db.config.trimestreActif}.pdf`);
+      saveDB("EXPORT_BULLETINS_CLASSE_PDF", `${targetClass} (${ranked.length} élève(s), T${db.config.trimestreActif})`);
+      notify(`PDF groupé généré pour ${ranked.length} élève(s) de ${targetClass}.`, "success");
+    }
+
+    function renderPedagogie() {
+      const classesDispo = currentUser.role === "PP" && currentUser.classeAssignee
+        ? db.classes.filter(c => c.id === currentUser.classeAssignee)
+        : db.classes;
+      const activeClass = classesDispo.some(c => c.id === selectedPedagoClass)
+        ? selectedPedagoClass
+        : (classesDispo[0]?.id || "6e M1");
+      selectedPedagoClass = activeClass;
+
+      const classement = getRankedClassEleves(activeClass);
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-xl font-extrabold text-bleu-inst">Gestion pédagogique, Notes &amp; Bulletins</h2>
+              <p class="text-xs text-slate-500">Saisie I / D1 / D2 / Compo, appréciations PP &amp; Directeur, bulletins PDF &amp; export Excel</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="generateClasseBulletinsPDF('${activeClass}')" class="px-3 py-2 bg-rose-700 hover:bg-rose-800 text-white font-bold rounded-lg text-xs shadow">
+                <i class="fa-solid fa-file-pdf mr-1"></i> Bulletins classe PDF
+              </button>
+              <button onclick="exportClasseNotesExcel('${activeClass}')" class="px-3 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-lg text-xs shadow">
+                <i class="fa-solid fa-file-excel mr-1"></i> Exporter classe Excel (.xlsx)
+              </button>
+              <button onclick="openImportNotesModal()" class="px-3 py-2 bg-indigo-700 hover:bg-indigo-800 text-white font-bold rounded-lg text-xs">
+                <i class="fa-solid fa-file-import mr-1"></i> Importer notes (.xlsx)
+              </button>
+              <button onclick="openNoteModal()" class="px-4 py-2 bg-bleu-inst text-white font-bold rounded-lg text-xs">
+                <i class="fa-solid fa-pen-to-square mr-1"></i> Saisir / Modifier notes
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl shadow border border-slate-200 overflow-x-auto">
+            <div class="p-3 border-b flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-xs uppercase text-bleu-inst">Classe :</span>
+                <select onchange="changePedagoClass(this.value)" class="border rounded px-2.5 py-1 text-xs font-bold text-bleu-inst bg-slate-50">
+                  ${classesDispo.map(c => `<option value="${c.id}" ${c.id === activeClass ? "selected" : ""}>${c.code}</option>`).join("")}
+                </select>
+              </div>
+              <span class="text-xs text-slate-500">Trimestre <strong>T${db.config.trimestreActif}</strong> • Coeff Compo : <strong>${db.config.poidsCompo}</strong></span>
+            </div>
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="bg-slate-100 text-bleu-inst uppercase text-[11px]">
+                <tr>
+                  <th class="p-3">Rang</th>
+                  <th class="p-3">Élève</th>
+                  ${db.matieres.map(m => `<th class="p-3">${m.code} (c${m.coeff})</th>`).join("")}
+                  <th class="p-3">Moy. Gén.</th>
+                  <th class="p-3">Mention</th>
+                  <th class="p-3 text-right">Bulletin &amp; Avis</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${classement.length === 0 ? `<tr><td colspan="${db.matieres.length + 5}" class="p-6 text-center text-slate-500 text-xs">Aucun élève inscrit dans la classe ${activeClass}.</td></tr>` : ""}
+                ${classement.map((row) => `
+                  <tr>
+                    <td class="p-3 font-extrabold">${row.rang}</td>
+                    <td class="p-3 font-bold">${row.eleve.nom} ${row.eleve.prenoms}</td>
+                    ${db.matieres.map(m => {
+                      const moyM = row.parMatiere[m.id]?.moy;
+                      return `<td class="p-3 text-xs font-semibold">${moyM !== null && moyM !== undefined ? moyM.toFixed(2) : "-"}</td>`;
+                    }).join("")}
+                    <td class="p-3 font-extrabold ${row.moyGen >= 10 ? "text-emerald-700" : "text-red-700"}">${row.moyGen !== null ? row.moyGen + "/20" : "N/A"}</td>
+                    <td class="p-3 text-xs">${getMention(row.moyGen)}</td>
+                    <td class="p-3 text-right space-x-1 whitespace-nowrap">
+                      <button onclick="openAppreciationModal('${row.eleve.id}')" title="Appréciations PP & Directeur" class="px-2.5 py-1 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold rounded text-xs">
+                        <i class="fa-solid fa-comment-dots mr-1"></i> Avis
+                      </button>
+                      <button onclick="generateBulletinPDF('${row.eleve.id}', '${row.rang}')" class="px-3 py-1 bg-or-inst hover:bg-amber-500 text-slate-950 font-bold rounded text-xs">
+                        <i class="fa-solid fa-file-pdf mr-1"></i> PDF
+                      </button>
+                    </td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="bg-white rounded-xl shadow border border-slate-200 p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-sm text-bleu-inst">Cahier de textes &amp; Progression</h3>
+              <button onclick="openCahierModal()" class="px-3 py-1 bg-slate-800 text-white font-bold rounded text-xs">+ Nouvelle séance</button>
+            </div>
+            ${db.cahiers_textes.length === 0 ? `<p class="text-xs text-slate-500">Aucune séance enregistrée.</p>` : ""}
+            ${db.cahiers_textes.map(ct => `
+              <div class="p-3 bg-slate-50 rounded border text-xs">
+                <div class="flex justify-between font-bold text-bleu-inst"><span>${ct.classeId} • ${ct.matiereId} (${ct.date})</span><span>Progression : ${ct.progressionPct}%</span></div>
+                <p class="font-semibold mt-1">Chapitre : ${ct.chapitre}</p>
+                <p class="text-slate-600">${ct.contenu} — <em>${ct.enseignant}</em></p>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function downloadNotesTemplate() {
+      const sample = [
+        { Matricule: "CEG-26-001", Matiere: "MATH", Trimestre: 1, I1: 15, I2: 14, D1: 16, D2: 15, Compo: 14.5 }
+      ];
+      const ws = XLSX.utils.json_to_sheet(sample);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Modele_Notes");
+      XLSX.writeFile(wb, "Modele_Import_Notes_CEG_Effehoute.xlsx");
+    }
+
+    function openImportNotesModal() {
+      openModal("Import massif de notes (.xlsx)", `
+        <div class="space-y-4 text-xs">
+          <div class="bg-blue-50 border border-blue-200 p-3 rounded-lg text-blue-950">
+            <p class="font-bold mb-1">Colonnes attendues dans le fichier Excel :</p>
+            <p class="font-mono text-[11px]">Matricule, Matiere (ex: MATH, FRAN, ANG, SVT), Trimestre (1/2/3), I1, I2, D1, D2, Compo</p>
+            <button type="button" onclick="downloadNotesTemplate()" class="mt-2 px-3 py-1.5 bg-bleu-inst text-white rounded font-bold">
+              <i class="fa-solid fa-download mr-1"></i> Télécharger le modèle de notes
+            </button>
+          </div>
+
+          <form id="importNotesForm" class="space-y-3">
+            <div>
+              <label class="font-bold block mb-1">Sélectionner le fichier (.xlsx ou .csv) *</label>
+              <input type="file" id="notesExcelFile" accept=".xlsx,.xls,.csv" required class="w-full border p-2 rounded" />
+            </div>
+            <div id="importNotesPreview" class="max-h-40 overflow-auto border rounded p-2 bg-slate-50 hidden"></div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 bg-slate-200 rounded font-bold">Annuler</button>
+              <button type="submit" class="px-4 py-2 bg-emerald-700 text-white rounded font-bold">
+                <i class="fa-solid fa-upload mr-1"></i> Importer les notes
+              </button>
+            </div>
+          </form>
+        </div>
+      `);
+
+      let parsedNotes = [];
+      document.getElementById("notesExcelFile").addEventListener("change", (ev) => {
+        const file = ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const data = new Uint8Array(e.target.result);
+          const wb = XLSX.read(data, { type: "array" });
+          const sheet = wb.Sheets[wb.SheetNames[0]];
+          parsedNotes = XLSX.utils.sheet_to_json(sheet, { defval: "" });
+          const prev = document.getElementById("importNotesPreview");
+          prev.classList.remove("hidden");
+          prev.innerHTML = `<p class="font-bold mb-1 text-emerald-800">${parsedNotes.length} ligne(s) de notes détectée(s) :</p>` +
+            parsedNotes.slice(0, 5).map(r => `<div>• <strong>${r.Matricule || "?"}</strong> (${r.Matiere || "?"}) : D1=${r.D1 || "-"}, D2=${r.D2 || "-"}, Compo=${r.Compo || "-"}</div>`).join("");
+        };
+        reader.readAsArrayBuffer(file);
+      });
+
+      document.getElementById("importNotesForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!parsedNotes.length) return notify("Aucune note détectée dans le fichier.", "error");
+
+        const parseNote = (val) => {
+          if (val === "" || val === null || val === undefined) return null;
+          const num = Number(String(val).replace(",", "."));
+          if (isNaN(num) || num < 0 || num > 20) return null;
+          return num;
+        };
+
+        let imported = 0, skipped = 0;
+        const syncTargets = [];
+        parsedNotes.forEach((r) => {
+          const matCode = String(r.Matricule || "").trim();
+          const eleve = db.eleves.find(el => el.matricule.toLowerCase() === matCode.toLowerCase());
+          if (!eleve) { skipped++; return; }
+
+          if (currentUser.role === "PP" && currentUser.classeAssignee && eleve.classeId !== currentUser.classeAssignee) {
+            skipped++; return;
+          }
+
+          const rawMat = String(r.Matiere || "MATH").trim().toUpperCase();
+          const matObj = db.matieres.find(m => m.code.toUpperCase() === rawMat || m.libelle.toUpperCase() === rawMat);
+          const matiereId = matObj ? matObj.id : rawMat;
+          if (!matObj) {
+            const newMat = { id: matiereId, code: matiereId, libelle: rawMat, coeff: 2 };
+            db.matieres.push(newMat);
+            syncTargets.push({ col: "matieres", item: newMat, id: newMat.id });
+          }
+
+          const trim = Number(r.Trimestre) || db.config.trimestreActif;
+          const id = `${eleve.id}_${matiereId}_T${trim}`;
+          const prevNote = db.notes.find(n => n.id === id) || {};
+
+          const entry = {
+            id,
+            eleveId: eleve.id,
+            classeId: eleve.classeId,
+            matiereId,
+            trimestre: trim,
+            i1: r.I1 !== "" ? parseNote(r.I1) : (prevNote.i1 ?? null),
+            i2: r.I2 !== "" ? parseNote(r.I2) : (prevNote.i2 ?? null),
+            d1: r.D1 !== "" ? parseNote(r.D1) : (prevNote.d1 ?? null),
+            d2: r.D2 !== "" ? parseNote(r.D2) : (prevNote.d2 ?? null),
+            compo: r.Compo !== "" ? parseNote(r.Compo) : (prevNote.compo ?? null)
+          };
+
+          const idx = db.notes.findIndex(n => n.id === id);
+          if (idx >= 0) db.notes[idx] = entry;
+          else db.notes.push(entry);
+          syncTargets.push({ col: "notes", item: entry, id });
+          imported++;
+        });
+
+        saveDB("IMPORT_EXCEL_NOTES", `${imported} note(s) importée(s), ${skipped} ignorée(s)`, syncTargets);
+        closeModal();
+        navigate("pedagogie");
+        notify(`Import notes terminé : ${imported} enregistrée(s), ${skipped} ignorée(s).`, "success");
+      });
+    }
+
+    function openNoteModal() {
+      const eleves = getScopedEleves();
+      if (!eleves.length) return notify("Inscrivez d'abord des élèves avant de saisir des notes.", "error");
+      openModal("Saisie des notes d'un élève", `
+        <form id="noteForm" class="space-y-3 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div><label class="font-bold">Élève</label>
+              <select name="eleveId" class="w-full border p-2 rounded mt-1">
+                ${eleves.map(e => `<option value="${e.id}">${e.nom} ${e.prenoms} (${e.classeId})</option>`).join("")}
+              </select>
+            </div>
+            <div><label class="font-bold">Matière</label>
+              <select name="matiereId" class="w-full border p-2 rounded mt-1">
+                ${db.matieres.map(m => `<option value="${m.id}">${m.libelle} (Coeff ${m.coeff})</option>`).join("")}
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            <div><label class="font-bold">Interro 1</label><input type="number" step="0.25" min="0" max="20" name="i1" class="w-full border p-2 rounded mt-1" /></div>
+            <div><label class="font-bold">Interro 2</label><input type="number" step="0.25" min="0" max="20" name="i2" class="w-full border p-2 rounded mt-1" /></div>
+            <div><label class="font-bold">Devoir 1 (D1)</label><input type="number" step="0.25" min="0" max="20" name="d1" class="w-full border p-2 rounded mt-1" /></div>
+            <div><label class="font-bold">Devoir 2 (D2)</label><input type="number" step="0.25" min="0" max="20" name="d2" class="w-full border p-2 rounded mt-1" /></div>
+            <div><label class="font-bold">Compo</label><input type="number" step="0.25" min="0" max="20" name="compo" class="w-full border p-2 rounded mt-1" /></div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 bg-slate-200 rounded font-bold">Annuler</button>
+            <button type="submit" class="px-4 py-2 bg-bleu-inst text-white rounded font-bold">Enregistrer &amp; Calculer</button>
+          </div>
+        </form>
+      `);
+
+      document.getElementById("noteForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const eleveId = fd.get("eleveId");
+        const matiereId = fd.get("matiereId");
+        const eleve = db.eleves.find(x => x.id === eleveId);
+        const id = `${eleveId}_${matiereId}_T${db.config.trimestreActif}`;
+
+        const parseVal = (k) => fd.get(k) === "" ? null : Number(fd.get(k));
+        const entry = {
+          id,
+          eleveId,
+          classeId: eleve?.classeId || "6e M1",
+          matiereId,
+          trimestre: db.config.trimestreActif,
+          i1: parseVal("i1"),
+          i2: parseVal("i2"),
+          d1: parseVal("d1"),
+          d2: parseVal("d2"),
+          compo: parseVal("compo")
+        };
+
+        const idx = db.notes.findIndex(n => n.id === id);
+        if (idx >= 0) db.notes[idx] = entry;
+        else db.notes.push(entry);
+
+        saveDB("SAISIE_NOTE", `${eleve?.nom} - ${matiereId}`, [{ col: "notes", item: entry, id }]);
+        closeModal();
+        navigate("pedagogie");
+        notify("Notes enregistrées et moyennes recalculées.", "success");
+      });
+    }
+
+    function openCahierModal() {
+      openModal("Enregistrer une séance au cahier de textes", `
+        <form id="cahierForm" class="space-y-3 text-xs">
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="font-bold">Classe</label><select name="classeId" class="w-full border p-2 rounded mt-1">${db.classes.map(c => `<option>${c.code}</option>`).join("")}</select></div>
+            <div><label class="font-bold">Matière</label><select name="matiereId" class="w-full border p-2 rounded mt-1">${db.matieres.map(m => `<option value="${m.id}">${m.libelle}</option>`).join("")}</select></div>
+          </div>
+          <div><label class="font-bold">Chapitre *</label><input name="chapitre" required class="w-full border p-2 rounded mt-1" /></div>
+          <div><label class="font-bold">Contenu abordé *</label><textarea name="contenu" required rows="2" class="w-full border p-2 rounded mt-1"></textarea></div>
+          <div><label class="font-bold">Progression (%)</label><input type="number" min="0" max="100" name="progressionPct" value="50" class="w-full border p-2 rounded mt-1" /></div>
+          <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="px-4 py-2 bg-slate-200 rounded font-bold">Annuler</button><button type="submit" class="px-4 py-2 bg-bleu-inst text-white rounded font-bold">Valider</button></div>
+        </form>
+      `);
+      document.getElementById("cahierForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const item = {
+          id: "CT_" + Date.now(),
+          classeId: fd.get("classeId"),
+          matiereId: fd.get("matiereId"),
+          date: new Date().toISOString().slice(0, 10),
+          chapitre: fd.get("chapitre"),
+          contenu: fd.get("contenu"),
+          progressionPct: Number(fd.get("progressionPct")),
+          enseignant: `${currentUser.nom} ${currentUser.prenoms}`
+        };
+        db.cahiers_textes.unshift(item);
+        saveDB("CAHIER_TEXTE", fd.get("chapitre"), [{ col: "cahiers_textes", item, id: item.id }]);
+        closeModal();
+        navigate("pedagogie");
+        notify("Séance enregistrée.", "success");
+      });
+    }
+
+    function generateBulletinPDF(eleveId, rangLabel = "-") {
+      const e = db.eleves.find(x => x.id === eleveId);
+      if (!e) return;
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      drawBulletinPage(doc, e, rangLabel);
+      doc.save(`Bulletin_${e.nom}_${e.matricule}.pdf`);
+      notify("Bulletin PDF généré.", "success");
+    }
+
+    function renderVieScolaire() {
+      const events = currentUser.role === "PP" && currentUser.classeAssignee
+        ? db.vie_scolaire.filter(v => v.classeId === currentUser.classeAssignee)
+        : db.vie_scolaire;
+
+      return `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-xl font-extrabold text-bleu-inst">Vie scolaire &amp; Discipline</h2>
+              <p class="text-xs text-slate-500">Absences, retards, sanctions et permissions</p>
+            </div>
+            <button onclick="openVieModal()" class="px-4 py-2 bg-bleu-inst text-white font-bold rounded-lg text-xs">
+              <i class="fa-solid fa-plus mr-1"></i> Enregistrer incident / absence
+            </button>
+          </div>
+
+          <div class="bg-white rounded-xl shadow border border-slate-200 overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="bg-slate-100 text-bleu-inst uppercase text-[11px]">
+                <tr><th class="p-3">Date</th><th class="p-3">Type</th><th class="p-3">Élève / Cible</th><th class="p-3">Classe</th><th class="p-3">Durée</th><th class="p-3">Motif</th><th class="p-3">Statut</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${events.length === 0 ? `<tr><td colspan="7" class="p-6 text-center text-slate-500 text-xs">Aucun incident ou absence enregistré.</td></tr>` : ""}
+                ${events.map(v => `
+                  <tr>
+                    <td class="p-3">${v.date}</td>
+                    <td class="p-3 font-bold text-xs">${v.type}</td>
+                    <td class="p-3 font-semibold">${v.cibleNom}</td>
+                    <td class="p-3">${v.classeId}</td>
+                    <td class="p-3">${v.dureeHeures}h</td>
+                    <td class="p-3 text-xs">${v.motif || "-"}</td>
+                    <td class="p-3"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${v.justifie ? "bg-emerald-100 text-emerald-800" : "bg-red-100 text-red-800"}">${v.justifie ? "Justifié" : "Non justifié"}</span></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function openVieModal() {
+      const eleves = getScopedEleves();
+      if (!eleves.length) return notify("Inscrivez d'abord des élèves avant d'enregistrer un événement.", "error");
+      openModal("Nouvel événement de vie scolaire", `
+        <form id="vieForm" class="space-y-3 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div><label class="font-bold">Type</label>
+              <select name="type" class="w-full border p-2 rounded mt-1">
+                <option value="ABSENCE_ELEVE">Absence élève</option>
+                <option value="RETARD_ELEVE">Retard élève</option>
+                <option value="SANCTION">Sanction disciplinaire</option>
+                <option value="PERMISSION">Permission de sortie</option>
+              </select>
+            </div>
+            <div><label class="font-bold">Élève</label>
+              <select name="eleveId" class="w-full border p-2 rounded mt-1">
+                ${eleves.map(e => `<option value="${e.id}">${e.nom} ${e.prenoms} (${e.classeId})</option>`).join("")}
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="font-bold">Date</label><input type="date" name="date" value="${new Date().toISOString().slice(0, 10)}" class="w-full border p-2 rounded mt-1" /></div>
+            <div><label class="font-bold">Durée (heures)</label><input type="number" step="0.5" name="dureeHeures" value="1" class="w-full border p-2 rounded mt-1" /></div>
+          </div>
+          <div><label class="font-bold">Motif</label><input name="motif" class="w-full border p-2 rounded mt-1" /></div>
+          <div><label class="flex items-center gap-2 font-bold"><input type="checkbox" name="justifie" /> Justifié</label></div>
+          <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="px-4 py-2 bg-slate-200 rounded font-bold">Annuler</button><button type="submit" class="px-4 py-2 bg-bleu-inst text-white rounded font-bold">Enregistrer</button></div>
+        </form>
+      `);
+
+      document.getElementById("vieForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const el = db.eleves.find(x => x.id === fd.get("eleveId"));
+        const item = {
+          id: "VS_" + Date.now(),
+          type: fd.get("type"),
+          cibleNom: el ? `${el.nom} ${el.prenoms}` : "",
+          classeId: el?.classeId || "6e M1",
+          date: fd.get("date"),
+          dureeHeures: Number(fd.get("dureeHeures")),
+          motif: fd.get("motif"),
+          justifie: fd.get("justifie") === "on"
+        };
+        db.vie_scolaire.unshift(item);
+        saveDB("VIE_SCOLAIRE", `${fd.get("type")} - ${el?.nom}`, [{ col: "vie_scolaire", item, id: item.id }]);
+        closeModal();
+        navigate("vie_scolaire");
+        notify("Événement enregistré.", "success");
+      });
+    }
+
+    function renderFinances() {
+      const fin = getFinanceSummary();
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-xl font-extrabold text-bleu-inst">Gestion financière &amp; Comptabilité</h2>
+              <p class="text-xs text-slate-500">Recettes, dépenses, frais de scolarité et reçus PDF</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="openFinanceModal('RECETTE')" class="px-3 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-lg text-xs">
+                <i class="fa-solid fa-plus mr-1"></i> Encaisser recette
+              </button>
+              <button onclick="openFinanceModal('DEPENSE')" class="px-3 py-2 bg-rose-700 hover:bg-rose-800 text-white font-bold rounded-lg text-xs">
+                <i class="fa-solid fa-minus mr-1"></i> Enregistrer dépense
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            ${kpiCard("Total Recettes", formatFCFA(fin.recettes), `${fin.aJour} élèves à jour`, "fa-arrow-down", "bg-emerald-700")}
+            ${kpiCard("Total Dépenses", formatFCFA(fin.depenses), "Charges exécutées", "fa-arrow-up", "bg-rose-700")}
+            ${kpiCard("Solde Caisse", formatFCFA(fin.solde), "Recettes - Dépenses", "fa-scale-balanced", "bg-bleu-inst")}
+            ${kpiCard("Reste à recouvrer", formatFCFA(fin.resteAPayer), `${fin.impayes} en impayés`, "fa-clock", "bg-amber-600")}
+          </div>
+
+          <div class="bg-white rounded-xl shadow border border-slate-200 overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="bg-slate-100 text-bleu-inst uppercase text-[11px]">
+                <tr><th class="p-3">Pièce</th><th class="p-3">Date</th><th class="p-3">Type</th><th class="p-3">Libellé / Tiers</th><th class="p-3">Montant</th><th class="p-3 text-right">Reçu</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${db.finances.length === 0 ? `<tr><td colspan="6" class="p-6 text-center text-slate-500 text-xs">Aucune opération financière enregistrée.</td></tr>` : ""}
+                ${db.finances.map(f => `
+                  <tr>
+                    <td class="p-3 font-mono text-xs">${f.numeroPiece}</td>
+                    <td class="p-3">${f.date}</td>
+                    <td class="p-3"><span class="px-2 py-0.5 rounded text-xs font-bold ${f.type === "RECETTE" ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"}">${f.type}</span></td>
+                    <td class="p-3 font-semibold text-xs">${f.libelle}<br><span class="text-slate-500">${f.tiersNom || ""} • ${f.modePaiement}</span></td>
+                    <td class="p-3 font-extrabold">${formatFCFA(f.montant)}</td>
+                    <td class="p-3 text-right">
+                      <button onclick="generateRecuPDF('${f.id}')" class="px-2.5 py-1 bg-slate-800 text-white rounded text-xs">
+                        <i class="fa-solid fa-receipt mr-1"></i> PDF
+                      </button>
+                    </td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function openFinanceModal(type) {
+      openModal(type === "RECETTE" ? "Enregistrer une recette" : "Enregistrer une dépense", `
+        <form id="finForm" class="space-y-3 text-xs">
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="font-bold">Catégorie</label>
+              <input name="categorie" value="${type === "RECETTE" ? "Frais de scolarité" : "Fonctionnement"}" class="w-full border p-2 rounded mt-1" />
+            </div>
+            <div><label class="font-bold">Montant (FCFA) *</label>
+              <input type="number" name="montant" required min="1" class="w-full border p-2 rounded mt-1" />
+            </div>
+          </div>
+          ${type === "RECETTE" ? `
+          <div><label class="font-bold">Associer à un élève (optionnel - met à jour sa scolarité)</label>
+            <select name="eleveId" class="w-full border p-2 rounded mt-1">
+              <option value="">-- Aucun / Autre recette --</option>
+              ${db.eleves.map(e => `<option value="${e.id}">${e.nom} ${e.prenoms} (${e.classeId})</option>`).join("")}
+            </select>
+          </div>` : ""}
+          <div><label class="font-bold">Libellé *</label><input name="libelle" required class="w-full border p-2 rounded mt-1" /></div>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="font-bold">Payeur / Bénéficiaire</label><input name="tiersNom" class="w-full border p-2 rounded mt-1" /></div>
+            <div><label class="font-bold">Mode de paiement</label>
+              <select name="modePaiement" class="w-full border p-2 rounded mt-1"><option>Espèces</option><option>Mobile Money</option><option>Virement</option></select>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="px-4 py-2 bg-slate-200 rounded font-bold">Annuler</button><button type="submit" class="px-4 py-2 bg-bleu-inst text-white rounded font-bold">Valider</button></div>
+        </form>
+      `);
+
+      document.getElementById("finForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const montant = Number(fd.get("montant"));
+        const prefix = type === "RECETTE" ? "REC" : "DEP";
+        const numeroPiece = `${prefix}-2026-0${db.finances.length + 1}`;
+        const eleveId = fd.get("eleveId") || null;
+        const syncTargets = [];
+
+        if (type === "RECETTE" && eleveId) {
+          const el = db.eleves.find(x => x.id === eleveId);
+          if (el) {
+            el.fraisPaye = Number(el.fraisPaye || 0) + montant;
+            syncTargets.push({ col: "eleves", item: el, id: el.id });
+          }
+        }
+
+        const tx = {
+          id: "FN_" + Date.now(),
+          numeroPiece,
+          type,
+          categorie: fd.get("categorie"),
+          libelle: fd.get("libelle"),
+          montant,
+          modePaiement: fd.get("modePaiement"),
+          tiersNom: fd.get("tiersNom"),
+          eleveId,
+          date: new Date().toISOString().slice(0, 10),
+          auteur: `${currentUser.nom} ${currentUser.prenoms}`
+        };
+        db.finances.unshift(tx);
+        syncTargets.push({ col: "finances", item: tx, id: tx.id });
+
+        saveDB(type, `${numeroPiece} - ${formatFCFA(montant)}`, syncTargets);
+        closeModal();
+        navigate("finances");
+        notify("Opération financière enregistrée.", "success");
+      });
+    }
+
+    function generateRecuPDF(txId) {
+      const tx = db.finances.find(x => x.id === txId);
+      if (!tx) return;
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: [148, 210] });
+      doc.setFillColor(15, 41, 74);
+      doc.rect(0, 0, 210, 24, "F");
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(12);
+      doc.text("CEG EFFEHOUTE (Kétou – Plateau – Bénin) — REÇU OFFICIEL", 12, 14);
+
+      doc.setTextColor(15, 23, 42);
+      doc.setFontSize(10);
+      doc.text(`N° Pièce : ${tx.numeroPiece}   |   Date : ${tx.date}   |   Type : ${tx.type}`, 12, 36);
+      doc.text(`Libellé : ${tx.libelle}`, 12, 46);
+      doc.text(`Payeur / Bénéficiaire : ${tx.tiersNom || "-"}   |   Mode : ${tx.modePaiement}`, 12, 56);
+      doc.setFontSize(13);
+      doc.text(`Montant : ${formatFCFA(tx.montant)}`, 12, 72);
+      doc.setFontSize(8);
+      doc.text(`Établi par : ${tx.auteur} • Conçu par Parfait AKANRO`, 12, 136);
+
+      doc.save(`${tx.numeroPiece}.pdf`);
+      notify("Reçu PDF téléchargé.", "success");
+    }
+
+    function renderRapports() {
+      return `
+        <div class="space-y-6">
+          <div>
+            <h2 class="text-xl font-extrabold text-bleu-inst">Rapports &amp; Exportations (Excel / PDF)</h2>
+            <p class="text-xs text-slate-500">Exportation instantanée des registres et synthèses</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-white p-4 rounded-xl shadow border space-y-3">
+              <h3 class="font-bold text-sm text-bleu-inst">Liste des élèves</h3>
+              <p class="text-xs text-slate-500">${getScopedEleves().length} élève(s) dans votre périmètre.</p>
+              <div class="flex gap-2">
+                <button onclick="exportElevesExcel()" class="px-3 py-2 bg-emerald-700 text-white rounded text-xs font-bold"><i class="fa-solid fa-file-excel mr-1"></i> Excel</button>
+                <button onclick="exportElevesPDF()" class="px-3 py-2 bg-rose-700 text-white rounded text-xs font-bold"><i class="fa-solid fa-file-pdf mr-1"></i> PDF</button>
+              </div>
+            </div>
+
+            ${["DIRECTEUR", "COMPTABLE"].includes(currentUser.role) ? `
+            <div class="bg-white p-4 rounded-xl shadow border space-y-3">
+              <h3 class="font-bold text-sm text-bleu-inst">Journal financier (Recettes / Dépenses)</h3>
+              <p class="text-xs text-slate-500">${db.finances.length} écriture(s) enregistrée(s).</p>
+              <div class="flex gap-2">
+                <button onclick="exportFinancesExcel()" class="px-3 py-2 bg-emerald-700 text-white rounded text-xs font-bold"><i class="fa-solid fa-file-excel mr-1"></i> Excel</button>
+                <button onclick="exportFinancesPDF()" class="px-3 py-2 bg-rose-700 text-white rounded text-xs font-bold"><i class="fa-solid fa-file-pdf mr-1"></i> PDF</button>
+              </div>
+            </div>` : ""}
+
+            <div class="bg-white p-4 rounded-xl shadow border space-y-3">
+              <h3 class="font-bold text-sm text-bleu-inst">Assiduité &amp; Vie scolaire</h3>
+              <p class="text-xs text-slate-500">${db.vie_scolaire.length} événement(s) enregistré(s).</p>
+              <button onclick="exportVieExcel()" class="px-3 py-2 bg-emerald-700 text-white rounded text-xs font-bold"><i class="fa-solid fa-file-excel mr-1"></i> Excel</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function exportElevesExcel() {
+      const rows = getScopedEleves().map(e => ({
+        Matricule: e.matricule, Nom: e.nom, Prénoms: e.prenoms, Sexe: e.sexe,
+        Classe: e.classeId, Téléphone_Parent: e.contactParent, Frais_Payés: e.fraisPaye, Frais_Dus: e.fraisDu
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Eleves");
+      XLSX.writeFile(wb, "CEG_Effehoute_Eleves.xlsx");
+    }
+
+    function exportElevesPDF() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      doc.text("CEG EFFEHOUTE — Liste des élèves", 14, 15);
+      doc.autoTable({
+        startY: 22,
+        head: [["Matricule", "Nom & Prénoms", "Sexe", "Classe", "Contact Parent"]],
+        body: getScopedEleves().map(e => [e.matricule, `${e.nom} ${e.prenoms}`, e.sexe, e.classeId, e.contactParent || "-"])
+      });
+      doc.save("CEG_Effehoute_Eleves.pdf");
+    }
+
+    function exportFinancesExcel() {
+      const rows = db.finances.map(f => ({
+        Pièce: f.numeroPiece, Date: f.date, Type: f.type, Catégorie: f.categorie,
+        Libellé: f.libelle, Montant_FCFA: f.montant, Mode: f.modePaiement, Auteur: f.auteur
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Finances");
+      XLSX.writeFile(wb, "CEG_Effehoute_Finances.xlsx");
+    }
+
+    function exportFinancesPDF() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      const fin = getFinanceSummary();
+      doc.text(`CEG EFFEHOUTE — État financier (Solde : ${formatFCFA(fin.solde)})`, 14, 15);
+      doc.autoTable({
+        startY: 22,
+        head: [["Pièce", "Date", "Type", "Libellé", "Montant"]],
+        body: db.finances.map(f => [f.numeroPiece, f.date, f.type, f.libelle, formatFCFA(f.montant)])
+      });
+      doc.save("CEG_Effehoute_Finances.pdf");
+    }
+
+    function exportVieExcel() {
+      const ws = XLSX.utils.json_to_sheet(db.vie_scolaire);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "VieScolaire");
+      XLSX.writeFile(wb, "CEG_Effehoute_VieScolaire.xlsx");
+    }
+
+    function renderSecurite() {
+      return `
+        <div class="space-y-6">
+          <div>
+            <h2 class="text-xl font-extrabold text-bleu-inst">Comptes utilisateurs &amp; Journal d'audit</h2>
+            <p class="text-xs text-slate-500">Gestion des profils autorisés, affectation des classes PP et traçabilité</p>
+          </div>
+
+          <div class="bg-white rounded-xl shadow border border-slate-200 overflow-x-auto">
+            <div class="p-3 border-b font-bold text-xs uppercase text-bleu-inst">Comptes autorisés</div>
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="bg-slate-100 text-bleu-inst uppercase text-[11px]">
+                <tr><th class="p-3">Nom &amp; Prénoms</th><th class="p-3">E-mail</th><th class="p-3">Rôle</th><th class="p-3">Classe PP</th><th class="p-3">Statut</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${db.users.map(u => `
+                  <tr>
+                    <td class="p-3 font-bold">${u.nom} ${u.prenoms}</td>
+                    <td class="p-3 font-mono text-xs">${u.email}</td>
+                    <td class="p-3"><span class="px-2 py-0.5 bg-blue-100 text-blue-900 rounded text-xs font-bold">${u.role}</span></td>
+                    <td class="p-3 text-xs">${u.classeAssignee || "-"}</td>
+                    <td class="p-3 text-xs"><span class="px-2 py-0.5 rounded-full font-bold ${u.actif !== false ? "bg-emerald-100 text-emerald-800" : "bg-red-100 text-red-800"}">${u.actif !== false ? "Actif" : "Désactivé"}</span></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="bg-white rounded-xl shadow border border-slate-200 overflow-x-auto">
+            <div class="p-3 border-b font-bold text-xs uppercase text-bleu-inst">Journal des opérations (Audit)</div>
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-100 text-slate-700 uppercase text-[11px]">
+                <tr><th class="p-3">Horodatage</th><th class="p-3">Auteur</th><th class="p-3">Action</th><th class="p-3">Détails</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${db.audit_logs.slice(0, 25).map(l => `
+                  <tr>
+                    <td class="p-3 font-mono">${l.timestamp.replace("T", " ").slice(0, 19)}</td>
+                    <td class="p-3 font-semibold">${l.auteur} (${l.role})</td>
+                    <td class="p-3"><span class="px-2 py-0.5 bg-amber-100 text-amber-900 rounded font-bold">${l.action}</span></td>
+                    <td class="p-3">${l.details}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    Object.assign(window, {
+      togglePassword, resetPasswordPrompt, logoutUser,
+      toggleSidebar, navigate, openModal, closeModal,
+      openEleveModal, viewEleveFiche, deleteEleve,
+      openImportElevesModal, downloadElevesTemplate,
+      openPersonnelModal, openArchiveModal,
+      changePedagoClass, exportClasseNotesExcel, generateClasseBulletinsPDF,
+      openAppreciationModal, openImportNotesModal, downloadNotesTemplate,
+      openNoteModal, openCahierModal, generateBulletinPDF,
+      openVieModal, openFinanceModal, generateRecuPDF,
+      exportElevesExcel, exportElevesPDF, exportFinancesExcel,
+      exportFinancesPDF, exportVieExcel
+    });
+  </script>
+</body>
+</html>
